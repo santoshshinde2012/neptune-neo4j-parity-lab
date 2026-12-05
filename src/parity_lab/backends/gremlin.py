@@ -1,8 +1,8 @@
-"""Gremlin backend on Apache TinkerPop Gremlin Server, the local Neptune-shaped stand-in."""
+"""Gremlin backend for any TinkerPop-compatible endpoint: Gremlin Server, the Floci Neptune emulator, or Neptune."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from gremlin_python.driver.driver_remote_connection import DriverRemoteConnection
@@ -10,30 +10,50 @@ from gremlin_python.process.anonymous_traversal import traversal
 from gremlin_python.process.graph_traversal import __
 from gremlin_python.process.traversal import P, T
 
-from parity_lab.adapter.base import BackendError, QueryNotAvailable
+from parity_lab.backends.gremlin_forms import GREMLIN_FORMS, GremlinQuery
+from parity_lab.backends.registry import BackendContext, BackendSpec
 from parity_lab.model import Row, Seed
+from parity_lab.ports import BackendError, QueryNotAvailable
 from parity_lab.questions import Question
+
+HeaderProvider = Callable[[], dict[str, str]]
 
 
 class GremlinAdapter:
-    name = "gremlin"
+    """Talks Gremlin over WebSocket. Which endpoint, and how the handshake is signed, are injected."""
 
-    def __init__(self, url: str, timeout: float, version: str) -> None:
+    def __init__(
+        self,
+        url: str | Callable[[], str],
+        timeout: float,
+        version: str | Callable[[], str],
+        *,
+        name: str = "gremlin",
+        forms: Mapping[str, GremlinQuery] = GREMLIN_FORMS,
+        headers: HeaderProvider | None = None,
+    ) -> None:
+        self.name = name
         self._url = url
         self._timeout_ms = int(timeout * 1000)
         self._version = version
+        self._forms = forms
+        self._headers = headers
         self._connection: Any = None
 
     def _g(self) -> Any:
         if self._connection is None:
             try:
-                self._connection = DriverRemoteConnection(self._url, "g")
+                headers = self._headers() if self._headers else None
+                url = self._url() if callable(self._url) else self._url
+                self._connection = DriverRemoteConnection(url, "g", headers=headers)
+            except BackendError:
+                raise
             except Exception as exc:
-                raise BackendError("gremlin server is not reachable") from exc
+                raise BackendError(f"{self.name} is not reachable") from exc
         return traversal().with_(self._connection).with_("evaluationTimeout", self._timeout_ms)
 
     def supports(self, question: Question) -> bool:
-        return question.gremlin is not None
+        return question.id in self._forms
 
     def load(self, seed: Seed) -> None:
         g = self._g()
@@ -79,7 +99,7 @@ class GremlinAdapter:
         except BackendError:
             raise
         except Exception as exc:
-            raise BackendError(f"gremlin load failed: {type(exc).__name__}") from exc
+            raise BackendError(f"{self.name} load failed: {type(exc).__name__}") from exc
 
     def readable_documents(self, groups: Sequence[str]) -> set[str]:
         if not groups:
@@ -98,23 +118,37 @@ class GremlinAdapter:
         except BackendError:
             raise
         except Exception as exc:
-            raise BackendError(f"gremlin query failed: {type(exc).__name__}") from exc
+            raise BackendError(f"{self.name} query failed: {type(exc).__name__}") from exc
         return {str(i) for i in ids}
 
     def run(self, question: Question, params: Mapping[str, Any]) -> list[Row]:
-        if question.gremlin is None:
+        form = self._forms.get(question.id)
+        if form is None:
             raise QueryNotAvailable(f"{question.id} has no Gremlin form")
         try:
-            return question.gremlin(self._g(), dict(params))
+            return form(self._g(), dict(params))
         except BackendError:
             raise
         except Exception as exc:
-            raise BackendError(f"gremlin query failed: {type(exc).__name__}: {exc}") from exc
+            raise BackendError(f"{self.name} query failed: {type(exc).__name__}: {exc}") from exc
 
     def server_version(self) -> str:
-        return f"Apache TinkerPop Gremlin Server {self._version} (TinkerGraph)"
+        return self._version() if callable(self._version) else self._version
 
     def close(self) -> None:
         if self._connection is not None:
             self._connection.close()
             self._connection = None
+
+
+def _gremlin_server(ctx: BackendContext) -> GremlinAdapter:
+    s = ctx.settings
+    version = f"Apache TinkerPop Gremlin Server {s.gremlin_server_version} (TinkerGraph)"
+    return GremlinAdapter(s.gremlin_url, s.query_timeout_seconds, version)
+
+
+SPEC = BackendSpec(
+    name="gremlin",
+    factory=_gremlin_server,
+    description="Apache TinkerPop Gremlin Server with TinkerGraph, the Gremlin level Neptune 1.5 supports",
+)

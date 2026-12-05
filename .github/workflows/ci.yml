@@ -71,3 +71,38 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose down -v
+
+  neptune-local:
+    name: Neptune emulation (Floci) parity
+    runs-on: ubuntu-latest
+    needs: lint-unit
+    timeout-minutes: 30
+    env:
+      PARITY_REQUIRE_STACK: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Start the stack with Floci and create the Neptune cluster
+        run: make up PROFILE=neptune-local
+      - run: make seed PROFILE=neptune-local
+      - run: make integration PROFILE=neptune-local
+      - run: make report PROFILE=neptune-local
+      - run: make audit-verify
+      - name: Upload the parity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-report-neptune-local
+          path: |
+            results/parity-report-neptune-local.*
+            var/metrics.prom
+          if-no-files-found: warn
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose --profile neptune-local logs --no-color --tail=200
+      - name: Stop the stack
+        if: always()
+        run: make down

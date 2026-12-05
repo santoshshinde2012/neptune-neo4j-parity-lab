@@ -1,5 +1,5 @@
-"""The fixed question set. Each question has the Cypher a Neo4j team would write, an optional Neptune-ready
-openCypher rewrite, and an optional Gremlin form.
+"""The fixed question set. Each question has the Cypher a Neo4j team would write and an optional Neptune-ready
+openCypher rewrite. Engine-specific forms (such as Gremlin) live with their backend, not here.
 
 Every query receives `$docs`, the documents the asker may open. The app computes it from the asker's groups before
 any evidence is read, and every hop that builds an answer is checked against it.
@@ -12,9 +12,6 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
-from parity_lab import gremlin_queries as gq
-from parity_lab.gremlin_queries import GremlinQuery
-
 
 @dataclass(frozen=True)
 class Question:
@@ -22,7 +19,6 @@ class Question:
     title: str
     cypher: str
     opencypher: str | None = None
-    gremlin: GremlinQuery | None = None
     params: Mapping[str, Any] = field(default_factory=dict)
     choices: Mapping[str, tuple[Any, ...]] = field(default_factory=dict)
     expected: str = "portable"
@@ -37,7 +33,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "MATCH (d:Document)-[:HAS_PASSAGE]->(p:Passage {page: 1}) WHERE d.id IN $docs "
             "RETURN d.title AS answer, [p.id] AS citations"
         ),
-        gremlin=gq.readable_documents,
     ),
     Question(
         id="Q02",
@@ -46,7 +41,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "MATCH (v:Entity)-[f:SUPPLIES]->(p:Entity {name: $part}) WHERE f.doc IN $docs "
             "RETURN v.name AS answer, [f.passage] AS citations"
         ),
-        gremlin=gq.who_supplies,
         params={"part": "Sensor-Y"},
     ),
     Question(
@@ -56,7 +50,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "MATCH (v:Entity {name: $vendor})-[f:SUPPLIES]->(p:Entity) WHERE f.doc IN $docs "
             "RETURN p.name AS answer, [f.passage] AS citations"
         ),
-        gremlin=gq.parts_from_vendor,
         params={"vendor": "Orion Ltd"},
     ),
     Question(
@@ -66,7 +59,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "MATCH (v:Entity {name: $vendor})-[r:RATED]->(l:Entity) WHERE r.doc IN $docs "
             "RETURN l.name AS answer, [r.passage] AS citations"
         ),
-        gremlin=gq.vendor_risk,
         params={"vendor": "Helix Metals"},
         note="Legal sees a different rating than risk, because each reads different documents.",
     ),
@@ -79,7 +71,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "WHERE c.doc IN $docs AND s.doc IN $docs AND r.doc IN $docs "
             "RETURN part.name AS answer, [c.passage, s.passage, r.passage] AS citations"
         ),
-        gremlin=gq.high_risk_parts,
         params={"product": "Home Oven 600"},
     ),
     Question(
@@ -90,7 +81,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "WHERE a <> b AND all(r IN relationships(p) WHERE r.doc IN $docs) "
             "RETURN b.name AS answer, [r IN relationships(p) | r.passage] AS citations"
         ),
-        gremlin=gq.neighborhood,
         params={"entity": "Orion Ltd"},
         note="Uses all(), native on Neptune from engine 1.5.0.0.",
     ),
@@ -102,7 +92,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "WITH d, count(p) AS n, collect(p.id) AS cites "
             "RETURN d.title + ': ' + toString(n) AS answer, cites AS citations"
         ),
-        gremlin=gq.passages_per_document,
     ),
     Question(
         id="Q08",
@@ -115,7 +104,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "WHERE none(x IN levels WHERE x = 'High') "
             "RETURN v.name AS answer, cites AS citations"
         ),
-        gremlin=gq.vendors_without_high_risk,
         note="Uses none(), native on Neptune from engine 1.5.0.0.",
     ),
     Question(
@@ -131,7 +119,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "MATCH (p:Entity {kind: 'Part'})<-[s:SUPPLIES]-(:Entity) WHERE s.doc IN $docs "
             "RETURN p.name AS answer, collect(s.passage) AS citations"
         ),
-        gremlin=gq.parts_with_supplier,
         expected="rewrite",
     ),
     Question(
@@ -149,7 +136,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "UNWIND [v.name, p.name] AS answer "
             "RETURN answer, collect(s.passage) AS citations"
         ),
-        gremlin=gq.supply_parties,
         expected="rewrite",
     ),
     Question(
@@ -161,7 +147,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "RETURN reduce(s = head([n IN nodes(p) | n.name]), n IN tail(nodes(p)) | s + ' > ' + n.name) AS answer, "
             "[r IN relationships(p) | r.passage] AS citations"
         ),
-        gremlin=gq.shortest_chain,
         params={"source": "Northwind Parts", "target": "Orion Ltd", "max_hops": 6},
         expected="blocked",
         note="No shortest path in Neptune openCypher. A Gremlin repeat() search gives the same answer.",
@@ -179,7 +164,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "WHERE d.id IN $docs AND toLower(p.text) CONTAINS toLower($term) "
             "RETURN d.title AS answer, [p.id] AS citations"
         ),
-        gremlin=gq.keyword_search,
         params={"term": "calibration"},
         expected="rewrite",
         note=(
@@ -210,7 +194,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "RETURN d.title + ' / ' + CASE $field WHEN 'owner' THEN d.owner WHEN 'region' THEN d.region END AS answer, "
             "[d.id + '-P1'] AS citations"
         ),
-        gremlin=gq.document_field,
         params={"field": "owner"},
         choices={"field": ("owner", "region")},
         expected="rewrite",
@@ -226,7 +209,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "MATCH (d:Document) WHERE d.id IN $docs AND d.reviewed >= $since "
             "RETURN d.title AS answer, [d.id + '-P1'] AS citations"
         ),
-        gremlin=gq.reviewed_since,
         params={"since": "2026-03-01"},
         expected="rewrite",
     ),
@@ -241,7 +223,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "MATCH (d:Document) WHERE d.id IN $docs "
             "RETURN d.title AS answer, [d.id + '-P1'] AS citations ORDER BY d.reviewed DESC LIMIT $n"
         ),
-        gremlin=gq.latest_reviewed,
         params={"n": 2},
         expected="rewrite",
     ),
@@ -254,7 +235,6 @@ _QUESTIONS: tuple[Question, ...] = (
             "WHERE a <> b AND d.id IN $docs "
             "RETURN b.name AS answer, collect(p.id) AS citations"
         ),
-        gremlin=gq.community_peers,
         params={"entity": "Sensor-Y"},
     ),
 )

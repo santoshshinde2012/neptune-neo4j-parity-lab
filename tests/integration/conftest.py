@@ -5,44 +5,35 @@ They skip when the stack is not reachable, unless PARITY_REQUIRE_STACK=1 (set in
 
 from __future__ import annotations
 
-import os
 from collections.abc import Iterator
 from pathlib import Path
 
-import httpx
 import pytest
 
-from parity_lab.adapter.base import GraphAdapter
 from parity_lab.audit import AuditLog
 from parity_lab.auth import TokenVerifier
+from parity_lab.bootstrap import Container, build_container
 from parity_lab.config import Settings
-from parity_lab.questions import QUESTIONS
+from parity_lab.ports import GraphBackend
 from parity_lab.service import AskService
-from parity_lab.wiring import build_adapters, close_all
+from tests.conftest import make_service
 
 
 @pytest.fixture(scope="session")
-def settings() -> Settings:
-    cfg = Settings()
-    try:
-        httpx.get(cfg.jwks_url, timeout=5).raise_for_status()
-    except httpx.HTTPError as exc:
-        if os.environ.get("PARITY_REQUIRE_STACK") == "1":
-            pytest.fail(f"stack not reachable: {exc}")
-        pytest.skip("stack not running; run make up && make seed")
-    return cfg
-
-
-@pytest.fixture(scope="session")
-def adapters(settings: Settings) -> Iterator[dict[str, GraphAdapter]]:
-    built = build_adapters(settings)
+def container(settings: Settings) -> Iterator[Container]:
+    built = build_container(settings, backend_names=["neo4j", "neo4j-opencypher", "gremlin"])
     yield built
-    close_all(built)
+    built.close()
+
+
+@pytest.fixture(scope="session")
+def adapters(container: Container) -> dict[str, GraphBackend]:
+    return container.backends
 
 
 @pytest.fixture
-def service(adapters: dict[str, GraphAdapter], tmp_path: Path) -> AskService:
-    return AskService(adapters, QUESTIONS, AuditLog(tmp_path / "audit.jsonl"))
+def service(adapters: dict[str, GraphBackend], tmp_path: Path) -> AskService:
+    return make_service(adapters, AuditLog(tmp_path / "audit.jsonl"))  # type: ignore[no-any-return]
 
 
 @pytest.fixture(scope="session")

@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from parity_lab.adapter.base import QueryNotAvailable
 from parity_lab.audit import AuditLog
 from parity_lab.auth import Principal
 from parity_lab.model import Row
+from parity_lab.ports import QueryNotAvailable
 from parity_lab.questions import QUESTIONS
 from parity_lab.service import REFUSAL, AskService, InvalidParams, UnknownBackend, UnknownQuestion, build_params
-from tests.conftest import FakeAdapter
+from tests.conftest import FakeAdapter, make_service
 
 READS = {"procurement": {"D-001", "D-005"}, "legal": {"D-006"}}
 ALICE = Principal("sub-alice", "alice", ("procurement",))
@@ -16,7 +16,7 @@ ALICE = Principal("sub-alice", "alice", ("procurement",))
 
 def service_with(rows: list[Row], audit: AuditLog, supported: bool = True) -> tuple[AskService, FakeAdapter]:
     adapter = FakeAdapter("fake", READS, rows, supported)
-    return AskService({"fake": adapter}, QUESTIONS, audit), adapter
+    return make_service({"fake": adapter}, audit), adapter
 
 
 def test_answer_with_allowed_citations(audit: AuditLog) -> None:

@@ -5,13 +5,13 @@
 
 A small, local lab that answers one question before any cloud spend: **if a graph app runs on Neo4j today, which of its queries would carry over to Amazon Neptune Database, which need a rewrite, and which are blocked?**
 
-It runs the same 17 questions on Neo4j (Cypher), on Neo4j with Neptune-ready openCypher text, and on Apache TinkerPop Gremlin Server (the Gremlin dialect Neptune speaks). Every answer goes through the same deny-by-default access check, driven by Keycloak tokens, and must cite only documents the caller may read.
+It runs the same 17 questions on Neo4j (Cypher), on Neo4j with Neptune-ready openCypher text, on Apache TinkerPop Gremlin Server (the Gremlin dialect Neptune speaks), and optionally on a local Neptune emulation (Floci) that you reach through the real Neptune management API. Every answer goes through the same deny-by-default access check, driven by Keycloak tokens, and must cite only documents the caller may read.
 
 Everything runs on your laptop with Docker. All data is synthetic.
 
 ## What you get
 
-- **One adapter interface, three backends.** `neo4j` (Cypher baseline), `neo4j-opencypher` (Neptune-ready text) and `gremlin` (TinkerPop 3.8.1, the line Neptune 1.5 supports).
+- **Pluggable backends behind small ports.** `neo4j` (Cypher baseline), `neo4j-opencypher` (Neptune-ready text), `gremlin` (TinkerPop 3.8.1, the line Neptune 1.5 supports), `neptune-local` (Floci Neptune emulation, opt-in) and `memory` (a pure-Python reference backend). Run `make backends` to list them.
 - **An openCypher checker.** 14 rules (NEP001 to NEP014), each linked to the AWS page that documents the limit. It sorts each question into portable, rewrite or blocked, for a chosen Neptune engine version.
 - **Deny-by-default authorization in the app layer.** Keycloak issues tokens with group claims. The app checks the signature, issuer, audience and expiry, works out the readable documents from the graph's own `Group -CAN_READ-> Document` edges, passes them into every query and filters every hop, then drops any answer whose citation points at a document the caller cannot read. Refusals all look the same.
 - **Audit, logs and metrics.** A hash-chained JSONL audit log (IDs only, never text or tokens), JSON logs with secret redaction, and Prometheus metrics.
@@ -33,6 +33,18 @@ make test    # unit and integration tests
 make report  # writes results/parity-report.md and results/parity-report.json
 ```
 
+### Local Neptune emulation (optional)
+
+```bash
+make up PROFILE=neptune-local      # also builds the Gremlin image, starts Floci and creates a Neptune cluster
+make seed PROFILE=neptune-local
+make test PROFILE=neptune-local    # adds the neptune-local contract and integration tests
+make report PROFILE=neptune-local  # writes results/parity-report-neptune-local.{md,json}
+make down                          # deletes the cluster and stops everything
+```
+
+Floci needs the Docker socket and uses host ports 8182 to 8184 plus 24566. What it emulates, what it does not, and how it compares with LocalStack and graph-notebook: [docs/local-neptune-options.md](docs/local-neptune-options.md).
+
 Other targets: `make check` (checker only, no Docker), `make unit`, `make lint`, `make audit-verify`, `make serve`, `make down`, `make reset`. Run `make help` for the list.
 
 Ask one question as a demo user:
@@ -49,19 +61,28 @@ The local ports (all bound to 127.0.0.1) are Neo4j 27474 and 27687, Gremlin Serv
 ```mermaid
 flowchart LR
   U[Demo user] -->|password grant, dev only| KC[Keycloak realm parity]
-  KC -->|RS256 access token with groups| APP
-  subgraph APP[parity_lab]
-    V[Token verifier] --> S[Ask service]
-    S -->|readable docs from graph ACL| A{{GraphAdapter}}
-    S --> F[Citation post-filter]
-    S --> AU[(Audit log, hash chain)]
-    S --> M[Metrics and JSON logs]
-    C[openCypher checker] --> S
+  KC -->|RS256 access token with groups| ENTRY
+  subgraph ENTRY[Entry points]
+    CLI[parity CLI] --> BOOT[bootstrap: composition root]
+    API[FastAPI] --> BOOT
   end
-  A --> N1[(Neo4j: Cypher)]
-  A --> N2[(Neo4j: Neptune-ready openCypher)]
-  A --> G[(Gremlin Server 3.8.1, TinkerGraph)]
-  S --> R[Parity report]
+  subgraph CORE[Core, depends only on ports]
+    S[AskService] --> AZ[DocumentAuthorizer]
+    S --> OBS[[AskObserver port]]
+    S --> RG[[ReadableGraph port]]
+    PR[Parity runner] --> S
+    PR --> SINK[[ReportSink port]]
+    C[openCypher checker]
+  end
+  BOOT --> REG[Backend registry, entry points]
+  BOOT --> S
+  OBS --> TEL[Telemetry: audit chain, metrics, JSON logs]
+  REG --> N1[(neo4j: Cypher)]
+  REG --> N2[(neo4j-opencypher)]
+  REG --> G[(gremlin: Gremlin Server 3.8.1)]
+  REG --> NL[(neptune-local: Floci, Neptune API + SigV4)]
+  REG --> MEM[(memory: reference)]
+  RG -.implemented by.-> N1 & N2 & G & NL & MEM
 ```
 
 ## The question set
@@ -103,13 +124,28 @@ From `make report` with real Keycloak tokens, checker target Neptune engine 1.5.
 
 See [`results/parity-report.md`](results/parity-report.md) for the full matrix.
 
+With `PROFILE=neptune-local`, the Floci backend is compared too: 266 of 266 cases matched (Gremlin Server 112 of 112, neptune-local 112 of 112, openCypher rewrites 42 of 42). See [`results/parity-report-neptune-local.md`](results/parity-report-neptune-local.md).
+
+## Design: SOLID in practice
+
+| Principle | Where it shows |
+| --- | --- |
+| Single responsibility | `authorization` (deny-by-default policy), `params` (parameter rules), `telemetry` (audit, metrics, logs), `service` (orchestration only), `parity` (report data), `report` (rendering and storage), one module per backend. |
+| Open/closed | Backends are discovered from the `parity_lab.backends` entry point group. Adding `neptune-local` needed a new module and one line in `pyproject.toml`, and no change to the service, parity runner, CLI or API. Engine-specific query forms live with their backend, not in the question model. |
+| Liskov substitution | One contract suite in `tests/contract/` runs against every backend (`memory` offline; `neo4j`, `neo4j-opencypher`, `gremlin` and `neptune-local` live). It checks the graph ACL, `QueryNotAvailable` for unsupported questions, and that every row cites only the documents passed in, on every hop. |
+| Interface segregation | `ports.py` splits graph query, document access, loading, closing, audit, ask observation, token verification and report storage into separate small protocols. The ask path depends on query plus access only. |
+| Dependency inversion | The core imports ports, never adapters. `bootstrap.build_container` is the single composition root; the CLI and API use it, and tests pass fakes. |
+
+See [ADR 0007](docs/adr/0007-ports-adapters-and-backend-registry.md).
+
 ## What this lab does not prove
 
-Local results are Neptune-shaped, not Neptune. The Gremlin backend is TinkerPop Gremlin Server with TinkerGraph, and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune, and no timing here is a Neptune benchmark. Neptune Analytics is out of scope. A short check against a real Neptune cluster is planned as phase 2 (see `infra/terraform`).
+Local results are Neptune-shaped, not Neptune. The Gremlin backend is TinkerPop Gremlin Server with TinkerGraph, and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune, and no timing here is a Neptune benchmark. Neptune Analytics is out of scope. The optional Floci emulation adds the Neptune management API and request signing, but it does not check signatures, serve TLS, the Neptune data API or openCypher over HTTPS. A short check against a real Neptune cluster is planned as phase 2 (see `infra/terraform`).
 
 ## Security notes
 
 - No secrets live in the repo. `make env` writes `.env` (gitignored, mode 600) with random local passwords. See `.env.example` for the keys.
+- The optional `neptune-local` profile mounts the Docker socket into Floci so it can start a container per cluster. Use it only on a development machine and run `make down` afterwards.
 - The Keycloak password grant is turned on only for the local demo client, so tests can sign in without a browser. Do not use it for real users ([ADR 0006](docs/adr/0006-dev-only-password-grant.md)).
 - Report security issues as described in [SECURITY.md](SECURITY.md).
 

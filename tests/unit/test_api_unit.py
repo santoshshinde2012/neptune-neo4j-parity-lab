@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -10,9 +11,19 @@ from parity_lab.audit import AuditLog
 from parity_lab.auth import AuthError, Principal
 from parity_lab.config import Settings
 from parity_lab.model import Row
-from parity_lab.questions import QUESTIONS
 from parity_lab.service import AskService
-from tests.conftest import FakeAdapter
+from tests.conftest import FakeAdapter, make_service
+
+
+@dataclass
+class Deps:
+    settings: Settings
+    service: AskService
+    verifier: StaticVerifier
+    closed: bool = False
+
+    def close(self) -> None:
+        self.closed = True
 
 
 class StaticVerifier:
@@ -25,10 +36,11 @@ class StaticVerifier:
 @pytest.fixture
 def client(tmp_path: Path) -> TestClient:
     adapter = FakeAdapter("neo4j", {"procurement": {"D-001"}}, [Row("Orion Ltd", ("D-001-P1",))])
-    service = AskService({"neo4j": adapter}, QUESTIONS, AuditLog(tmp_path / "audit.jsonl"))
-    app = create_app(Settings(_env_file=None), service=service, verifier=StaticVerifier())  # type: ignore[arg-type,call-arg]
-    with TestClient(app) as c:
+    service = make_service({"neo4j": adapter}, AuditLog(tmp_path / "audit.jsonl"))
+    deps = Deps(Settings(_env_file=None), service, StaticVerifier())  # type: ignore[call-arg]
+    with TestClient(create_app(lambda: deps)) as c:
         yield c  # type: ignore[misc]
+    assert deps.closed
 
 
 def test_health_questions_metrics(client: TestClient) -> None:

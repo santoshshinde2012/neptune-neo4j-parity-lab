@@ -1,0 +1,2198 @@
+{
+  "meta": {
+    "generated_at": "2026-12-05T12:43:05+00:00",
+    "lab_version": "0.1.0",
+    "target_neptune_engine": "1.5.0.1",
+    "principals": "keycloak",
+    "baseline": "neo4j",
+    "backends": {
+      "neo4j": "Neo4j/2026.10.2",
+      "neo4j-opencypher": "Neo4j/2026.10.2",
+      "gremlin": "Apache TinkerPop Gremlin Server 3.8.1 (TinkerGraph)",
+      "neptune-local": "Floci 2.6.0 Neptune emulation, engine 1.5.0.1, Gremlin Server 3.8.1 behind the Floci proxy (SigV4-signed handshake, not verified)"
+    },
+    "python": "3.12.9",
+    "fidelity": "Local results are Neptune-shaped, not Neptune. The Gremlin backends are Apache TinkerPop Gremlin Server with TinkerGraph (directly, or behind the Floci Neptune emulator), and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune. No timing here is a Neptune benchmark."
+  },
+  "summary": {
+    "questions": 17,
+    "portable": 9,
+    "rewrite": 6,
+    "blocked": 2,
+    "users": 7,
+    "cases_compared": 266,
+    "cases_matched": 266,
+    "cases_differed": 0,
+    "refusal_cases_compared": 76,
+    "by_backend": {
+      "gremlin": {
+        "compared": 112,
+        "matched": 112
+      },
+      "neo4j-opencypher": {
+        "compared": 42,
+        "matched": 42
+      },
+      "neptune-local": {
+        "compared": 112,
+        "matched": 112
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "title": "Which documents can I open?",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q02",
+      "title": "Who supplies a part?",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q03",
+      "title": "Which parts does a vendor supply?",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q04",
+      "title": "What is a vendor's risk rating?",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "Legal sees a different rating than risk, because each reads different documents.",
+      "users": {
+        "alice": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q05",
+      "title": "Which parts of a product come from a high-risk vendor? (checked on every hop)",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q06",
+      "title": "What is within two readable hops of an entity?",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "Uses all(), native on Neptune from engine 1.5.0.0.",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q07",
+      "title": "How many passages does each readable document have?",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q08",
+      "title": "Which vendors have no high risk rating in what I can read?",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "Uses none(), native on Neptune from engine 1.5.0.0.",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q09",
+      "title": "Which parts have a readable supplier? (COLLECT subquery)",
+      "classification": "rewrite",
+      "expected": "rewrite",
+      "findings": [
+        {
+          "rule": "NEP011",
+          "message": "EXISTS, COUNT and COLLECT subqueries are outside openCypher 9",
+          "fix": "Use a pattern match with WITH and collect()",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
+        }
+      ],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "neo4j-opencypher",
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 21,
+        "matched": 21
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "refused",
+              "match": true
+            },
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q10",
+      "title": "Which vendors and parts appear in readable supply facts? (CALL subquery with UNION)",
+      "classification": "rewrite",
+      "expected": "rewrite",
+      "findings": [
+        {
+          "rule": "NEP002",
+          "message": "CALL subqueries are not supported",
+          "fix": "Flatten the subquery with MATCH, WITH and UNWIND",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
+        }
+      ],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "neo4j-opencypher",
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 21,
+        "matched": 21
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 5,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 5,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 7,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "refused",
+              "match": true
+            },
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q11",
+      "title": "What is the shortest readable chain between two entities?",
+      "classification": "blocked",
+      "expected": "blocked",
+      "findings": [
+        {
+          "rule": "NEP004",
+          "message": "shortestPath() and allShortestPaths() are not supported",
+          "fix": "Use a Gremlin repeat() path search, or a later Neptune Analytics phase",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
+        }
+      ],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "No shortest path in Neptune openCypher. A Gremlin repeat() search gives the same answer.",
+      "users": {
+        "alice": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q12",
+      "title": "Which readable documents mention a keyword? (full-text index)",
+      "classification": "rewrite",
+      "expected": "rewrite",
+      "findings": [
+        {
+          "rule": "NEP001",
+          "message": "CALL of a procedure is not supported",
+          "fix": "Rewrite without the procedure, or move it to app code",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
+        }
+      ],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "neo4j-opencypher",
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 21,
+        "matched": 21
+      },
+      "note": "The rewrite is a substring match, not ranked full-text search. On Neptune, ranked search needs OpenSearch.",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "refused",
+              "match": true
+            },
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q13",
+      "title": "Which readable passages are closest to a query vector? (vector index)",
+      "classification": "blocked",
+      "expected": "blocked",
+      "findings": [
+        {
+          "rule": "NEP001",
+          "message": "CALL of a procedure is not supported",
+          "fix": "Rewrite without the procedure, or move it to app code",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
+        }
+      ],
+      "rewrite_findings": [],
+      "compared_backends": [],
+      "cases": {
+        "compared": 0,
+        "matched": 0
+      },
+      "note": "Neptune Database has no vector index. Vector search is a Neptune Analytics feature, out of scope here.",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {}
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {}
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {}
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {}
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {}
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {}
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {}
+        }
+      }
+    },
+    {
+      "id": "Q14",
+      "title": "Show a document field chosen at run time (dynamic property)",
+      "classification": "rewrite",
+      "expected": "rewrite",
+      "findings": [
+        {
+          "rule": "NEP010",
+          "message": "Dynamic property access with [] is not supported",
+          "fix": "Use CASE over an allowlist of keys",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
+        }
+      ],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "neo4j-opencypher",
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 21,
+        "matched": 21
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "refused",
+              "match": true
+            },
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q15",
+      "title": "Which readable documents were reviewed since a date? (temporal types)",
+      "classification": "rewrite",
+      "expected": "rewrite",
+      "findings": [
+        {
+          "rule": "NEP009",
+          "message": "Date, Duration and other temporal types are not supported",
+          "fix": "Store ISO 8601 strings or epoch numbers and compare those",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/migration-opencypher-rewrites.html"
+        }
+      ],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "neo4j-opencypher",
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 21,
+        "matched": 21
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 1,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "refused",
+              "match": true
+            },
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q16",
+      "title": "Which readable documents were reviewed most recently? (computed LIMIT)",
+      "classification": "rewrite",
+      "expected": "rewrite",
+      "findings": [
+        {
+          "rule": "NEP008",
+          "message": "SKIP and LIMIT must be a literal or a plain parameter",
+          "fix": "Compute the number in the app first",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
+        }
+      ],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "neo4j-opencypher",
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 21,
+        "matched": 21
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "answered",
+              "match": true
+            },
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "neo4j-opencypher": {
+              "status": "refused",
+              "match": true
+            },
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q17",
+      "title": "Which entities share a community with an entity, backed by a readable passage?",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin",
+        "neptune-local"
+      ],
+      "cases": {
+        "compared": 14,
+        "matched": 14
+      },
+      "note": "",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 2,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            },
+            "neptune-local": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "differences": []
+}
