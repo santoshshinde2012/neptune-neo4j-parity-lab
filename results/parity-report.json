@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-05T12:45:03+00:00",
+    "generated_at": "2026-12-05T16:05:42+00:00",
     "lab_version": "0.1.0",
     "target_neptune_engine": "1.5.0.1",
     "principals": "keycloak",
@@ -747,7 +747,7 @@
       "findings": [
         {
           "rule": "NEP011",
-          "message": "EXISTS, COUNT and COLLECT subqueries are outside openCypher 9",
+          "message": "EXISTS, COUNT and COLLECT subqueries are outside openCypher 9 and not documented for Neptune",
           "fix": "Use a pattern match with WITH and collect()",
           "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
         }
@@ -865,15 +865,15 @@
     },
     {
       "id": "Q10",
-      "title": "Which vendors and parts appear in readable supply facts? (CALL subquery with UNION)",
+      "title": "Which vendors and parts appear in readable supply facts? (CALL subquery with a scope clause and UNION)",
       "classification": "rewrite",
       "expected": "rewrite",
       "findings": [
         {
           "rule": "NEP002",
-          "message": "CALL subqueries are not supported",
-          "fix": "Flatten the subquery with MATCH, WITH and UNWIND",
-          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
+          "message": "Neptune CALL subqueries are read-only and take no scope clause or OPTIONAL",
+          "fix": "Import variables with a leading WITH inside CALL { WITH x ... }, or flatten with MATCH, WITH and UNWIND",
+          "source": "https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-opencypher-extensions.html"
         }
       ],
       "rewrite_findings": [],
@@ -1090,7 +1090,7 @@
       "findings": [
         {
           "rule": "NEP001",
-          "message": "CALL of a procedure is not supported",
+          "message": "CALL of a procedure is not supported (only Neptune's own neptune.read() is)",
           "fix": "Rewrite without the procedure, or move it to app code",
           "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
         }
@@ -1214,7 +1214,7 @@
       "findings": [
         {
           "rule": "NEP001",
-          "message": "CALL of a procedure is not supported",
+          "message": "CALL of a procedure is not supported (only Neptune's own neptune.read() is)",
           "fix": "Rewrite without the procedure, or move it to app code",
           "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
         }

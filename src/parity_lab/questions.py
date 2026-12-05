@@ -123,7 +123,7 @@ _QUESTIONS: tuple[Question, ...] = (
     ),
     Question(
         id="Q10",
-        title="Which vendors and parts appear in readable supply facts? (CALL subquery with UNION)",
+        title="Which vendors and parts appear in readable supply facts? (CALL subquery with a scope clause and UNION)",
         cypher=(
             "CALL () { "
             "MATCH (v:Entity)-[s:SUPPLIES]->() WHERE s.doc IN $docs RETURN v.name AS answer, s.passage AS cite "

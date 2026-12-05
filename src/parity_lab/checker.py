@@ -1,7 +1,8 @@
 """A static checker for Cypher that Amazon Neptune Database's openCypher does not accept.
 
 The rules come from the AWS pages "openCypher specification compliance in Amazon Neptune", "Neptune compatibility
-with Neo4j" and "Rewriting Cypher queries to run in openCypher on Neptune". It is a lint, not a parser: it can miss
+with Neo4j", "Rewriting Cypher queries to run in openCypher on Neptune" and "openCypher extensions in Amazon
+Neptune". Last reviewed against the docs on 2026-12-05 (engine 1.5.0.1). It is a lint, not a parser: it can miss
 cases and it cannot prove a query runs on Neptune. Only a real Neptune cluster can do that.
 """
 
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
 COMPLIANCE_URL = "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
 COMPAT_URL = "https://docs.aws.amazon.com/neptune/latest/userguide/migration-compatibility.html"
 REWRITES_URL = "https://docs.aws.amazon.com/neptune/latest/userguide/migration-opencypher-rewrites.html"
+EXTENSIONS_URL = "https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-opencypher-extensions.html"
 
 Kind = Literal["portable", "rewrite", "blocked"]
 
@@ -109,6 +111,32 @@ def _write_union(code: str) -> bool:
     )
 
 
+_SCOPE_CLAUSE = re.compile(r"\bCALL\s*\([^)]*\)\s*\{", re.I)
+_OPTIONAL_CALL = re.compile(r"\bOPTIONAL\s+CALL\b", re.I)
+_CALL_BLOCK = re.compile(r"\bCALL\s*\{", re.I)
+_WRITE_CLAUSE = re.compile(r"\b(CREATE|MERGE|SET|DELETE|REMOVE)\b", re.I)
+
+
+def _call_block_bodies(code: str) -> list[str]:
+    """The text inside each `CALL { ... }` block, found by matching braces."""
+    bodies = []
+    for match in _CALL_BLOCK.finditer(code):
+        depth = 1
+        for end in range(match.end(), len(code)):
+            depth += {"{": 1, "}": -1}.get(code[end], 0)
+            if depth == 0:
+                bodies.append(code[match.end() : end])
+                break
+    return bodies
+
+
+def _unsupported_call_subquery(code: str) -> bool:
+    """Neptune runs `CALL { WITH x ... }` but not the scope clause, OPTIONAL CALL or writes inside."""
+    if _SCOPE_CLAUSE.search(code) or _OPTIONAL_CALL.search(code):
+        return True
+    return any(_WRITE_CLAUSE.search(body) for body in _call_block_bodies(code))
+
+
 def _dynamic_skip_limit(code: str) -> bool:
     return bool(re.search(r"\b(SKIP|LIMIT)\s+(?!\d+\b|\$\w+\b(?!\s*[-+*/(]))", code, re.I))
 
@@ -116,17 +144,17 @@ def _dynamic_skip_limit(code: str) -> bool:
 RULES: tuple[Rule, ...] = (
     Rule(
         "NEP001",
-        "CALL of a procedure is not supported",
+        "CALL of a procedure is not supported (only Neptune's own neptune.read() is)",
         "Rewrite without the procedure, or move it to app code",
         COMPLIANCE_URL,
-        _search(r"\bCALL\s+[A-Za-z_][\w.]*\s*\("),
+        _search(r"\bCALL\s+(?!neptune\.)[A-Za-z_][\w.]*\s*\("),
     ),
     Rule(
         "NEP002",
-        "CALL subqueries are not supported",
-        "Flatten the subquery with MATCH, WITH and UNWIND",
-        COMPLIANCE_URL,
-        _search(r"\bCALL\s*(\([^)]*\))?\s*\{"),
+        "Neptune CALL subqueries are read-only and take no scope clause or OPTIONAL",
+        "Import variables with a leading WITH inside CALL { WITH x ... }, or flatten with MATCH, WITH and UNWIND",
+        EXTENSIONS_URL,
+        _unsupported_call_subquery,
     ),
     Rule(
         "NEP003",
@@ -186,7 +214,7 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "NEP011",
-        "EXISTS, COUNT and COLLECT subqueries are outside openCypher 9",
+        "EXISTS, COUNT and COLLECT subqueries are outside openCypher 9 and not documented for Neptune",
         "Use a pattern match with WITH and collect()",
         COMPLIANCE_URL,
         _search(r"\b(EXISTS|COUNT|COLLECT)\s*\{"),
