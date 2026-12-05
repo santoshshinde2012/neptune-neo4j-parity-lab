@@ -1,0 +1,64 @@
+{
+  "note": "Made-up data only. Every company, product, part and document here is invented.",
+  "groups": [
+    {"id": "G-procurement", "name": "procurement"},
+    {"id": "G-risk", "name": "risk"},
+    {"id": "G-legal", "name": "legal"},
+    {"id": "G-finance", "name": "finance"}
+  ],
+  "documents": [
+    {"id": "D-001", "title": "Vendor Review: Orion Ltd", "owner": "Procurement Office", "region": "EMEA", "reviewed": "2026-03-10", "groups": ["procurement", "risk"]},
+    {"id": "D-002", "title": "Supply Contract: Helix Metals", "owner": "Legal Office", "region": "APAC", "reviewed": "2025-11-02", "groups": ["legal", "procurement"]},
+    {"id": "D-003", "title": "Supplier Risk Register Q3", "owner": "Risk Office", "region": "Global", "reviewed": "2026-09-15", "groups": ["risk"]},
+    {"id": "D-004", "title": "Invoice Summary: Northwind Parts", "owner": "Finance Office", "region": "Americas", "reviewed": "2026-06-30", "groups": ["finance"]},
+    {"id": "D-005", "title": "Bill of Materials: Home Oven 600", "owner": "Product Office", "region": "Global", "reviewed": "2026-01-20", "groups": ["procurement", "risk", "legal", "finance"]},
+    {"id": "D-006", "title": "Legal Hold Notice: Helix Metals", "owner": "Legal Office", "region": "APAC", "reviewed": "2026-10-01", "groups": ["legal"]}
+  ],
+  "passages": [
+    {"id": "D-001-P1", "doc": "D-001", "page": 1, "text": "orion ltd supplies sensor-y for the home oven 600. calibration of sensor-y is checked at intake.", "embedding": [0.9, 0.1, 0.0, 0.1]},
+    {"id": "D-001-P2", "doc": "D-001", "page": 2, "text": "orion ltd also supplies the control board c3 under the same review.", "embedding": [0.8, 0.2, 0.1, 0.0]},
+    {"id": "D-002-P1", "doc": "D-002", "page": 1, "text": "helix metals supplies heating element h2 under a two year contract.", "embedding": [0.1, 0.9, 0.1, 0.0]},
+    {"id": "D-002-P2", "doc": "D-002", "page": 2, "text": "the contract lists delivery terms and a price review each spring.", "embedding": [0.0, 0.8, 0.3, 0.1]},
+    {"id": "D-003-P1", "doc": "D-003", "page": 1, "text": "risk rating for orion ltd is high. risk rating for helix metals is medium.", "embedding": [0.5, 0.5, 0.6, 0.1]},
+    {"id": "D-003-P2", "doc": "D-003", "page": 2, "text": "risk rating for northwind parts is low after the latest audit.", "embedding": [0.2, 0.1, 0.9, 0.2]},
+    {"id": "D-004-P1", "doc": "D-004", "page": 1, "text": "northwind parts invoiced the door hinge k7 batch in june.", "embedding": [0.1, 0.1, 0.2, 0.9]},
+    {"id": "D-004-P2", "doc": "D-004", "page": 2, "text": "payment terms for northwind parts are net sixty days.", "embedding": [0.0, 0.2, 0.1, 0.95]},
+    {"id": "D-005-P1", "doc": "D-005", "page": 1, "text": "the home oven 600 contains sensor-y and heating element h2.", "embedding": [0.7, 0.6, 0.1, 0.1]},
+    {"id": "D-005-P2", "doc": "D-005", "page": 2, "text": "the home oven 600 contains door hinge k7 and control board c3. calibration steps are listed for each part.", "embedding": [0.6, 0.3, 0.2, 0.5]},
+    {"id": "D-006-P1", "doc": "D-006", "page": 1, "text": "helix metals is under legal hold from october 2026.", "embedding": [0.1, 0.7, 0.5, 0.1]},
+    {"id": "D-006-P2", "doc": "D-006", "page": 2, "text": "legal review rates helix metals as high risk during the hold.", "embedding": [0.3, 0.6, 0.7, 0.1]}
+  ],
+  "entities": [
+    {"id": "E-orion", "name": "Orion Ltd", "kind": "Vendor"},
+    {"id": "E-helix", "name": "Helix Metals", "kind": "Vendor"},
+    {"id": "E-northwind", "name": "Northwind Parts", "kind": "Vendor"},
+    {"id": "E-sensor", "name": "Sensor-Y", "kind": "Part"},
+    {"id": "E-heater", "name": "Heating Element H2", "kind": "Part"},
+    {"id": "E-hinge", "name": "Door Hinge K7", "kind": "Part"},
+    {"id": "E-board", "name": "Control Board C3", "kind": "Part"},
+    {"id": "E-oven", "name": "Home Oven 600", "kind": "Product"},
+    {"id": "E-high", "name": "High", "kind": "RiskLevel"},
+    {"id": "E-medium", "name": "Medium", "kind": "RiskLevel"},
+    {"id": "E-low", "name": "Low", "kind": "RiskLevel"},
+    {"id": "E-hold", "name": "Legal Hold", "kind": "Status"}
+  ],
+  "communities": [
+    {"id": "C-1", "name": "Oven sensing and control", "members": ["E-sensor", "E-board", "E-orion", "E-oven"]},
+    {"id": "C-2", "name": "Oven heating and body", "members": ["E-heater", "E-hinge", "E-helix", "E-northwind"]}
+  ],
+  "facts": [
+    {"id": "F-01", "type": "SUPPLIES", "source": "E-orion", "target": "E-sensor", "passage": "D-001-P1"},
+    {"id": "F-02", "type": "SUPPLIES", "source": "E-orion", "target": "E-board", "passage": "D-001-P2"},
+    {"id": "F-03", "type": "SUPPLIES", "source": "E-helix", "target": "E-heater", "passage": "D-002-P1"},
+    {"id": "F-04", "type": "SUPPLIES", "source": "E-northwind", "target": "E-hinge", "passage": "D-004-P1"},
+    {"id": "F-05", "type": "CONTAINS", "source": "E-oven", "target": "E-sensor", "passage": "D-005-P1"},
+    {"id": "F-06", "type": "CONTAINS", "source": "E-oven", "target": "E-heater", "passage": "D-005-P1"},
+    {"id": "F-07", "type": "CONTAINS", "source": "E-oven", "target": "E-hinge", "passage": "D-005-P2"},
+    {"id": "F-08", "type": "CONTAINS", "source": "E-oven", "target": "E-board", "passage": "D-005-P2"},
+    {"id": "F-09", "type": "RATED", "source": "E-orion", "target": "E-high", "passage": "D-003-P1"},
+    {"id": "F-10", "type": "RATED", "source": "E-helix", "target": "E-medium", "passage": "D-003-P1"},
+    {"id": "F-11", "type": "RATED", "source": "E-northwind", "target": "E-low", "passage": "D-003-P2"},
+    {"id": "F-12", "type": "HAS_STATUS", "source": "E-helix", "target": "E-hold", "passage": "D-006-P1"},
+    {"id": "F-13", "type": "RATED", "source": "E-helix", "target": "E-high", "passage": "D-006-P2"}
+  ]
+}

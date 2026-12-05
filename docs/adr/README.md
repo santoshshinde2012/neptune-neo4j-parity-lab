@@ -1,0 +1,10 @@
+# Architecture decision records
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-app-layer-authorization.md) | Enforce access in the app layer, deny by default | Accepted |
+| [0003](0003-gremlin-server-as-local-stand-in.md) | Use TinkerPop Gremlin Server as the local Neptune Gremlin stand-in | Accepted |
+| [0004](0004-string-ids-and-graph-acl-model.md) | String IDs everywhere and access edges in the graph | Accepted |
+| [0005](0005-static-opencypher-checker.md) | A static checker for Neptune openCypher limits | Accepted |
+| [0006](0006-dev-only-password-grant.md) | Password grant only for the local demo client | Accepted |

@@ -1,0 +1,128 @@
+# Neptune vs Neo4j parity lab
+
+[![CI](https://github.com/santoshshinde2012/neptune-neo4j-parity-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/santoshshinde2012/neptune-neo4j-parity-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+A small, local lab that answers one question before any cloud spend: **if a graph app runs on Neo4j today, which of its queries would carry over to Amazon Neptune Database, which need a rewrite, and which are blocked?**
+
+It runs the same 17 questions on Neo4j (Cypher), on Neo4j with Neptune-ready openCypher text, and on Apache TinkerPop Gremlin Server (the Gremlin dialect Neptune speaks). Every answer goes through the same deny-by-default access check, driven by Keycloak tokens, and must cite only documents the caller may read.
+
+Everything runs on your laptop with Docker. All data is synthetic.
+
+## What you get
+
+- **One adapter interface, three backends.** `neo4j` (Cypher baseline), `neo4j-opencypher` (Neptune-ready text) and `gremlin` (TinkerPop 3.8.1, the line Neptune 1.5 supports).
+- **An openCypher checker.** 14 rules (NEP001 to NEP014), each linked to the AWS page that documents the limit. It sorts each question into portable, rewrite or blocked, for a chosen Neptune engine version.
+- **Deny-by-default authorization in the app layer.** Keycloak issues tokens with group claims. The app checks the signature, issuer, audience and expiry, works out the readable documents from the graph's own `Group -CAN_READ-> Document` edges, passes them into every query and filters every hop, then drops any answer whose citation points at a document the caller cannot read. Refusals all look the same.
+- **Audit, logs and metrics.** A hash-chained JSONL audit log (IDs only, never text or tokens), JSON logs with secret redaction, and Prometheus metrics.
+- **A parity report.** `results/parity-report.md` and `.json` compare every question, for every demo user, on every backend that can run it.
+- **Tests and CI.** Unit tests need no Docker. Integration tests run the real stack in GitHub Actions.
+- **Decision records** in [`docs/adr`](docs/adr) and a disabled **Terraform stub** for a later real-AWS check in [`infra/terraform`](infra/terraform).
+
+## Quick start
+
+You need Docker (with Compose v2), [uv](https://docs.astral.sh/uv/), GNU Make and Python 3.12 (uv can install it).
+
+```bash
+git clone https://github.com/santoshshinde2012/neptune-neo4j-parity-lab.git
+cd neptune-neo4j-parity-lab
+uv sync
+make up      # creates .env with random local passwords, starts the stack, waits until healthy
+make seed    # loads the synthetic graph into Neo4j and Gremlin Server
+make test    # unit and integration tests
+make report  # writes results/parity-report.md and results/parity-report.json
+```
+
+Other targets: `make check` (checker only, no Docker), `make unit`, `make lint`, `make audit-verify`, `make serve`, `make down`, `make reset`. Run `make help` for the list.
+
+Ask one question as a demo user:
+
+```bash
+uv run parity ask --user carol --question Q04 --backend gremlin
+uv run parity ask --user alice --question Q14 --backend neo4j-opencypher --param field=region
+```
+
+The local ports (all bound to 127.0.0.1) are Neo4j 27474 and 27687, Gremlin Server 28182 and Keycloak 28080. Change them in `.env`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Demo user] -->|password grant, dev only| KC[Keycloak realm parity]
+  KC -->|RS256 access token with groups| APP
+  subgraph APP[parity_lab]
+    V[Token verifier] --> S[Ask service]
+    S -->|readable docs from graph ACL| A{{GraphAdapter}}
+    S --> F[Citation post-filter]
+    S --> AU[(Audit log, hash chain)]
+    S --> M[Metrics and JSON logs]
+    C[openCypher checker] --> S
+  end
+  A --> N1[(Neo4j: Cypher)]
+  A --> N2[(Neo4j: Neptune-ready openCypher)]
+  A --> G[(Gremlin Server 3.8.1, TinkerGraph)]
+  S --> R[Parity report]
+```
+
+## The question set
+
+| ID | Question | Class on Neptune 1.5 | Why |
+| --- | --- | --- | --- |
+| Q01 | Which documents can I open? | portable | |
+| Q02 | Who supplies a part? | portable | |
+| Q03 | Which parts does a vendor supply? | portable | |
+| Q04 | What is a vendor's risk rating? | portable | |
+| Q05 | Which parts of a product come from a high-risk vendor? | portable | access checked on every hop |
+| Q06 | What is within two readable hops of an entity? | portable | |
+| Q07 | How many passages does each readable document have? | portable | |
+| Q08 | Which vendors have no high risk rating in what I can read? | portable | |
+| Q09 | Which parts have a readable supplier? | rewrite | COLLECT and EXISTS subqueries |
+| Q10 | Which vendors and parts appear in readable supply facts? | rewrite | CALL subquery with UNION |
+| Q11 | What is the shortest readable chain between two entities? | blocked | shortestPath (Gremlin can do it) |
+| Q12 | Which readable documents mention a keyword? | rewrite | full-text index procedure |
+| Q13 | Which readable passages are closest to a query vector? | blocked | vector index procedure |
+| Q14 | Show a document field chosen at run time | rewrite | dynamic property access |
+| Q15 | Which readable documents were reviewed since a date? | rewrite | temporal types |
+| Q16 | Which readable documents were reviewed most recently? | rewrite | computed LIMIT |
+| Q17 | Which entities share a community with an entity? | portable | |
+
+The demo realm has seven made-up users: alice (procurement), bob (risk), carol (legal), dave (finance), erin (procurement and risk), frank (procurement and finance) and gina (no groups, so every question is refused).
+
+## Latest results
+
+From `make report` with real Keycloak tokens, checker target Neptune engine 1.5.0.1:
+
+| Measure | Value |
+| --- | ---: |
+| Portable as written | 9 |
+| Need a rewrite | 6 |
+| Blocked in Neptune openCypher | 2 |
+| Cases compared with the Neo4j baseline | 154 |
+| Cases that matched | 154 |
+| Refusal cases compared | 41 |
+
+See [`results/parity-report.md`](results/parity-report.md) for the full matrix.
+
+## What this lab does not prove
+
+Local results are Neptune-shaped, not Neptune. The Gremlin backend is TinkerPop Gremlin Server with TinkerGraph, and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune, and no timing here is a Neptune benchmark. Neptune Analytics is out of scope. A short check against a real Neptune cluster is planned as phase 2 (see `infra/terraform`).
+
+## Security notes
+
+- No secrets live in the repo. `make env` writes `.env` (gitignored, mode 600) with random local passwords. See `.env.example` for the keys.
+- The Keycloak password grant is turned on only for the local demo client, so tests can sign in without a browser. Do not use it for real users ([ADR 0006](docs/adr/0006-dev-only-password-grant.md)).
+- Report security issues as described in [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Support
+
+If this lab saved you some time, you can support the work here:
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-yellow?logo=buymeacoffee)](https://buymeacoffee.com/santoshshin)
+
+## License
+
+[MIT](LICENSE) © 2026 Santosh Shinde. Neo4j, Amazon Neptune, Apache TinkerPop and Keycloak are trademarks of their owners. This project is not affiliated with them.

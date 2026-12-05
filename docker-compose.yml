@@ -1,0 +1,92 @@
+# Local stack for the parity lab. Every port binds to 127.0.0.1 only.
+#   neo4j    : the Cypher baseline (Neo4j Community)
+#   gremlin  : Apache TinkerPop Gremlin Server, the local Neptune-shaped stand-in (Neptune 1.5.x supports Gremlin 3.8.0 to 3.8.1)
+#   keycloak : sign-in, users and groups for the app-layer access rules (development mode, local only)
+# Images are pinned by multi-architecture digest. Secrets come only from .env (see .env.example and `make env`).
+name: ${COMPOSE_PROJECT_NAME:-parity-lab}
+
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  neo4j:
+    <<: *hardening
+    image: neo4j:2026.10.2-community-trixie@sha256:eedb3acecd599df040cc3eef195f7b2bc723876b12dbef87de470989a3104bf0
+    user: "7474:7474"
+    environment:
+      NEO4J_AUTH: neo4j/${PARITY_NEO4J_PASSWORD:?run make env first}
+      PARITY_HEALTH_PASSWORD: ${PARITY_NEO4J_PASSWORD}
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 128m
+      NEO4J_db_transaction_timeout: 60s
+      NEO4J_dbms_security_allow__csv__import__from__file__urls: "false"
+    ports:
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-27474}:7474"
+      - "127.0.0.1:${NEO4J_BOLT_PORT:-27687}:7687"
+    volumes:
+      - neo4j-data:/data
+    mem_limit: 1280m
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$$PARITY_HEALTH_PASSWORD\" 'RETURN 1' >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 36
+      start_period: 20s
+
+  gremlin:
+    <<: *hardening
+    image: tinkerpop/gremlin-server:3.8.1@sha256:d7b23b4b6773a521cb70cf82c68584a6c68e35019c1357ab4c9371c4e843d651
+    volumes:
+      # String IDs, like Neptune, instead of TinkerGraph's default numeric IDs
+      - ./deploy/gremlin/tinkergraph-empty.properties:/opt/gremlin-server/conf/tinkergraph-empty.properties:ro
+    ports:
+      - "127.0.0.1:${GREMLIN_PORT:-28182}:8182"
+    mem_limit: 1024m
+    healthcheck:
+      # The entrypoint binds the server to the container address, so probe that address over bash's /dev/tcp
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/$$(hostname)/8182' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+      start_period: 10s
+
+  keycloak:
+    <<: *hardening
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-parity-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run make env first}
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://127.0.0.1:${KEYCLOAK_PORT:-28080}
+      # Read by the realm file's ${PARITY_DEMO_PASSWORD} placeholders on import
+      PARITY_DEMO_PASSWORD: ${PARITY_DEMO_PASSWORD:?run make env first}
+    volumes:
+      - ./deploy/keycloak/parity-realm.json:/opt/keycloak/data/import/parity-realm.json:ro
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-28080}:8080"
+    mem_limit: 1280m
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status": *"UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+
+volumes:
+  neo4j-data:

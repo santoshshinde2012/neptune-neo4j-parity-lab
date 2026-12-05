@@ -1,0 +1,46 @@
+{
+  "users": [
+    {
+      "username": "alice",
+      "groups": [
+        "procurement"
+      ]
+    },
+    {
+      "username": "bob",
+      "groups": [
+        "risk"
+      ]
+    },
+    {
+      "username": "carol",
+      "groups": [
+        "legal"
+      ]
+    },
+    {
+      "username": "dave",
+      "groups": [
+        "finance"
+      ]
+    },
+    {
+      "username": "erin",
+      "groups": [
+        "procurement",
+        "risk"
+      ]
+    },
+    {
+      "username": "frank",
+      "groups": [
+        "procurement",
+        "finance"
+      ]
+    },
+    {
+      "username": "gina",
+      "groups": []
+    }
+  ]
+}

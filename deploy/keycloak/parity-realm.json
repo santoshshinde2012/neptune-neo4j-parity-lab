@@ -1,0 +1,203 @@
+{
+  "realm": "parity",
+  "displayName": "Parity lab (local demo only)",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "groups": [
+    {
+      "name": "procurement",
+      "path": "/procurement"
+    },
+    {
+      "name": "risk",
+      "path": "/risk"
+    },
+    {
+      "name": "legal",
+      "path": "/legal"
+    },
+    {
+      "name": "finance",
+      "path": "/finance"
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@parity.example",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Demo",
+      "groups": [
+        "/procurement"
+      ],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PARITY_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@parity.example",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Demo",
+      "groups": [
+        "/risk"
+      ],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PARITY_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "email": "carol@parity.example",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Demo",
+      "groups": [
+        "/legal"
+      ],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PARITY_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "dave",
+      "enabled": true,
+      "email": "dave@parity.example",
+      "emailVerified": true,
+      "firstName": "Dave",
+      "lastName": "Demo",
+      "groups": [
+        "/finance"
+      ],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PARITY_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "erin",
+      "enabled": true,
+      "email": "erin@parity.example",
+      "emailVerified": true,
+      "firstName": "Erin",
+      "lastName": "Demo",
+      "groups": [
+        "/procurement",
+        "/risk"
+      ],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PARITY_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "frank",
+      "enabled": true,
+      "email": "frank@parity.example",
+      "emailVerified": true,
+      "firstName": "Frank",
+      "lastName": "Demo",
+      "groups": [
+        "/procurement",
+        "/finance"
+      ],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PARITY_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "gina",
+      "enabled": true,
+      "email": "gina@parity.example",
+      "emailVerified": true,
+      "firstName": "Gina",
+      "lastName": "Demo",
+      "groups": [],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PARITY_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "parity-cli",
+      "name": "Parity lab CLI (local demo only)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "false",
+            "claim.name": "groups",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "parity-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "parity-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}
