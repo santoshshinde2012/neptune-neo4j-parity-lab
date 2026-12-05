@@ -98,7 +98,7 @@ flowchart LR
 | Q07 | How many passages does each readable document have? | portable | |
 | Q08 | Which vendors have no high risk rating in what I can read? | portable | |
 | Q09 | Which parts have a readable supplier? | rewrite | COLLECT and EXISTS subqueries |
-| Q10 | Which vendors and parts appear in readable supply facts? | rewrite | CALL subquery with UNION |
+| Q10 | Which vendors and parts appear in readable supply facts? | rewrite | CALL subquery with a scope clause and UNION |
 | Q11 | What is the shortest readable chain between two entities? | blocked | shortestPath (Gremlin can do it) |
 | Q12 | Which readable documents mention a keyword? | rewrite | full-text index procedure |
 | Q13 | Which readable passages are closest to a query vector? | blocked | vector index procedure |

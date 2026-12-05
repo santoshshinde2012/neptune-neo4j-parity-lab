@@ -1,6 +1,6 @@
 # Parity report
 
-Generated 2026-12-05T12:43:05+00:00 by lab version 0.1.0. Checker target: Neptune engine 1.5.0.1. Principals from: keycloak.
+Generated 2026-12-05T16:06:22+00:00 by lab version 0.1.0. Checker target: Neptune engine 1.5.0.1. Principals from: keycloak.
 
 > Local results are Neptune-shaped, not Neptune. The Gremlin backends are Apache TinkerPop Gremlin Server with TinkerGraph (directly, or behind the Floci Neptune emulator), and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune. No timing here is a Neptune benchmark.
 
@@ -40,7 +40,7 @@ Generated 2026-12-05T12:43:05+00:00 by lab version 0.1.0. Checker target: Neptun
 | Q07 | How many passages does each readable document have? | portable | none | `gremlin`, `neptune-local` | 14/14 |
 | Q08 | Which vendors have no high risk rating in what I can read? | portable | none | `gremlin`, `neptune-local` | 14/14 |
 | Q09 | Which parts have a readable supplier? (COLLECT subquery) | rewrite | NEP011 | `neo4j-opencypher`, `gremlin`, `neptune-local` | 21/21 |
-| Q10 | Which vendors and parts appear in readable supply facts? (CALL subquery with UNION) | rewrite | NEP002 | `neo4j-opencypher`, `gremlin`, `neptune-local` | 21/21 |
+| Q10 | Which vendors and parts appear in readable supply facts? (CALL subquery with a scope clause and UNION) | rewrite | NEP002 | `neo4j-opencypher`, `gremlin`, `neptune-local` | 21/21 |
 | Q11 | What is the shortest readable chain between two entities? | blocked | NEP004 | `gremlin`, `neptune-local` | 14/14 |
 | Q12 | Which readable documents mention a keyword? (full-text index) | rewrite | NEP001 | `neo4j-opencypher`, `gremlin`, `neptune-local` | 21/21 |
 | Q13 | Which readable passages are closest to a query vector? (vector index) | blocked | NEP001 | baseline only | 0/0 |
@@ -73,11 +73,11 @@ Generated 2026-12-05T12:43:05+00:00 by lab version 0.1.0. Checker target: Neptun
 
 ## Checker findings
 
-- Q09 `NEP011`: EXISTS, COUNT and COLLECT subqueries are outside openCypher 9. Fix: Use a pattern match with WITH and collect().
-- Q10 `NEP002`: CALL subqueries are not supported. Fix: Flatten the subquery with MATCH, WITH and UNWIND.
+- Q09 `NEP011`: EXISTS, COUNT and COLLECT subqueries are outside openCypher 9 and not documented for Neptune. Fix: Use a pattern match with WITH and collect().
+- Q10 `NEP002`: Neptune CALL subqueries are read-only and take no scope clause or OPTIONAL. Fix: Import variables with a leading WITH inside CALL { WITH x ... }, or flatten with MATCH, WITH and UNWIND.
 - Q11 `NEP004`: shortestPath() and allShortestPaths() are not supported. Fix: Use a Gremlin repeat() path search, or a later Neptune Analytics phase.
-- Q12 `NEP001`: CALL of a procedure is not supported. Fix: Rewrite without the procedure, or move it to app code.
-- Q13 `NEP001`: CALL of a procedure is not supported. Fix: Rewrite without the procedure, or move it to app code.
+- Q12 `NEP001`: CALL of a procedure is not supported (only Neptune's own neptune.read() is). Fix: Rewrite without the procedure, or move it to app code.
+- Q13 `NEP001`: CALL of a procedure is not supported (only Neptune's own neptune.read() is). Fix: Rewrite without the procedure, or move it to app code.
 - Q14 `NEP010`: Dynamic property access with [] is not supported. Fix: Use CASE over an allowlist of keys.
 - Q15 `NEP009`: Date, Duration and other temporal types are not supported. Fix: Store ISO 8601 strings or epoch numbers and compare those.
 - Q16 `NEP008`: SKIP and LIMIT must be a literal or a plain parameter. Fix: Compute the number in the app first.

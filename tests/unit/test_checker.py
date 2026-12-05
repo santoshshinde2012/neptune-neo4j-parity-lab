@@ -17,8 +17,11 @@ def rules_for(cypher: str, engine: str = TARGET) -> set[str]:
     [
         ("CALL db.index.fulltext.queryNodes('x', $t) YIELD node RETURN node", "NEP001"),
         ("CALL apoc.help('x')", "NEP001"),
-        ("CALL { MATCH (n) RETURN n } RETURN n", "NEP002"),
         ("CALL () { MATCH (n) RETURN n } RETURN n", "NEP002"),
+        ("MATCH (a) CALL (a) { MATCH (a)-->(b) RETURN b } RETURN b", "NEP002"),
+        ("MATCH (a) OPTIONAL CALL { WITH a MATCH (a)-->(b) RETURN b } RETURN b", "NEP002"),
+        ("MATCH (a) CALL { WITH a CREATE (a)-[:R]->(:T) } RETURN a", "NEP002"),
+        ("MATCH (a) CALL { WITH a MATCH (a)-->(b) SET b.seen = true RETURN b } RETURN b", "NEP002"),
         ("RETURN apoc.text.join(['a'], ',')", "NEP003"),
         ("MATCH p = shortestPath((a)-[*]-(b)) RETURN p", "NEP004"),
         ("MATCH p = allShortestPaths((a)-[*]-(b)) RETURN p", "NEP004"),
@@ -53,6 +56,9 @@ def test_rule_fires(cypher: str, rule: str) -> None:
         "MATCH (n) WHERE n.id IN [$a, $b] RETURN [n.id] AS ids",
         "MATCH (a)-[r]->(b) RETURN a UNION MATCH (a)<-[r]-(b) RETURN a",
         "MATCH (n) RETURN n.text CONTAINS 'CALL apoc.x() shortestPath(' AS s",
+        "MATCH (a) CALL { WITH a MATCH (a)-->(b) RETURN b ORDER BY b.name LIMIT 2 } RETURN a, b",
+        "MATCH (a) CALL { WITH a MATCH (a)-->(b) RETURN b UNION WITH a MATCH (a)<--(b) RETURN b } RETURN b",
+        "CALL neptune.read({source: 's3://bucket/x.csv', format: 'csv'}) YIELD row RETURN row",
         "MATCH (n) // CALL db.something()\nRETURN n",
         "MATCH p=(a)-[*1..2]-(b) WHERE all(r IN relationships(p) WHERE r.doc IN $docs) RETURN b",
     ],
@@ -65,6 +71,16 @@ def test_list_predicates_need_engine_1_5() -> None:
     cypher = "MATCH (n) WHERE none(x IN n.tags WHERE x = 'a') RETURN n"
     assert rules_for(cypher, "1.4.8.1") == {"NEP013"}
     assert rules_for(cypher, "1.5.0.0") == set()
+
+
+def test_call_subquery_with_with_import_is_accepted() -> None:
+    cypher = "MATCH (p) CALL { WITH p MATCH (p)-->(c) RETURN c LIMIT 2 } RETURN p, c"
+    assert rules_for(cypher) == set()
+
+
+def test_call_procedure_and_call_subquery_are_told_apart() -> None:
+    assert rules_for("CALL db.labels() YIELD label RETURN label") == {"NEP001"}
+    assert rules_for("CALL { MATCH (n) RETURN n } RETURN n") == set()
 
 
 def test_strip_literals_removes_strings_and_comments() -> None:
