@@ -300,6 +300,43 @@ def community_peers(g: Any, p: dict[str, Any]) -> list[Row]:
     return [Row(r["b"], (r["p"],)) for r in rows]
 
 
+def _pivot(g: Any, p: dict[str, Any], *, guarded: bool) -> list[Row]:
+    """Keyword seed in readable passages, then one hop over facts. Unguarded only for the pivot probe (P01)."""
+    hop = (
+        g.V()
+        .has_label("Document")
+        .has_id(P.within(_docs(p)))
+        .out("HAS_PASSAGE")
+        .has("text", TextP.containing(str(p["term"]).lower()))
+        .as_("s")
+        .out("MENTIONS")
+        .both_e()
+    )
+    hop = hop.has("doc", P.within(_docs(p))) if guarded else hop.has("doc")
+    rows = (
+        hop.as_("f")
+        .select("s", "f")
+        .by(T.id)
+        .by(
+            __.project("a", "t", "b", "c")
+            .by(__.out_v().values("name"))
+            .by(T.label)
+            .by(__.in_v().values("name"))
+            .by(__.values("passage"))
+        )
+        .to_list()
+    )
+    return [Row(f"{r['f']['a']} {r['f']['t']} {r['f']['b']}", (r["s"], r["f"]["c"])) for r in rows]
+
+
+def retrieval_pivot(g: Any, p: dict[str, Any]) -> list[Row]:
+    return _pivot(g, p, guarded=True)
+
+
+def naive_pivot(g: Any, p: dict[str, Any]) -> list[Row]:
+    return _pivot(g, p, guarded=False)
+
+
 # Question ID to Gremlin form. Q13 (vector search) has none: Neptune Database has no vector index.
 GREMLIN_FORMS: Mapping[str, GremlinQuery] = MappingProxyType(
     {
@@ -319,5 +356,8 @@ GREMLIN_FORMS: Mapping[str, GremlinQuery] = MappingProxyType(
         "Q15": reviewed_since,
         "Q16": latest_reviewed,
         "Q17": community_peers,
+        "Q18": retrieval_pivot,
+        # Not a product question: the unfiltered pivot probe used by `parity pivot` (see parity_lab.pivot).
+        "P01": naive_pivot,
     }
 )

@@ -16,17 +16,17 @@ There is no local or container edition of Amazon Neptune. Everything below is an
 
 ## Results on this machine
 
-`make report PROFILE=neptune-local` ran all 17 questions for all 7 demo users with real Keycloak tokens:
+`make report PROFILE=neptune-local` ran all 18 questions for all 7 demo users with real Keycloak tokens (2026-12-05):
 
 | Backend | Matched the Neo4j baseline | Average query time (local, not a benchmark) |
 | --- | ---: | ---: |
-| `gremlin` (Gremlin Server) | 112 of 112 | 2.4 ms |
-| `neptune-local` (Floci) | 112 of 112 | 2.8 ms |
-| `neo4j-opencypher` (rewrites only) | 42 of 42 | 3.6 ms |
+| `gremlin` (Gremlin Server) | 119 of 119 | 2.5 ms |
+| `neptune-local` (Floci) | 119 of 119 | 4.2 ms |
+| `neo4j-opencypher` (rewrites only) | 42 of 42 | 4.2 ms |
 
 `neptune-local` and `gremlin` gave the same answers for every case, which is expected: both run TinkerGraph and the same Gremlin traversals. What `neptune-local` adds is the AWS-shaped path around the data: cluster discovery through `DescribeDBClusters`, an engine version on the cluster, and a SigV4-signed WebSocket handshake. That is the code path a real Neptune check (phase 2) needs.
 
-Memory use while idle, from `docker stats`: Floci itself about 90 MiB, and the Gremlin Server it starts for the cluster about 310 to 400 MiB. Floci started in under a second; a new cluster was ready in about 25 seconds (most of it Gremlin Server start-up).
+Memory use while idle, from `docker stats`: Floci itself about 60 to 90 MiB, and the Gremlin Server it starts for the cluster about 310 to 410 MiB. Floci started in under a second; a new cluster was ready in about 25 seconds (most of it Gremlin Server start-up).
 
 ## Fidelity gaps (all local options)
 

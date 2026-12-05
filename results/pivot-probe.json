@@ -1,0 +1,262 @@
+{
+  "probe": "P01",
+  "rows": [
+    {
+      "backend": "neo4j",
+      "user": "alice",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 2,
+      "denied_documents_seen_raw": [
+        "D-003",
+        "D-004"
+      ],
+      "answers_after_filter": 6,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j",
+      "user": "bob",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-004"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j",
+      "user": "carol",
+      "status": "answered",
+      "raw_rows": 8,
+      "raw_rows_citing_denied": 2,
+      "denied_documents_seen_raw": [
+        "D-001",
+        "D-004"
+      ],
+      "answers_after_filter": 4,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j",
+      "user": "dave",
+      "status": "answered",
+      "raw_rows": 8,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-001"
+      ],
+      "answers_after_filter": 5,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j",
+      "user": "erin",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-004"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j",
+      "user": "frank",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-003"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j",
+      "user": "gina",
+      "status": "refused",
+      "raw_rows": 0,
+      "raw_rows_citing_denied": 0,
+      "denied_documents_seen_raw": [],
+      "answers_after_filter": 0,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j-opencypher",
+      "user": "alice",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 2,
+      "denied_documents_seen_raw": [
+        "D-003",
+        "D-004"
+      ],
+      "answers_after_filter": 6,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j-opencypher",
+      "user": "bob",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-004"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j-opencypher",
+      "user": "carol",
+      "status": "answered",
+      "raw_rows": 8,
+      "raw_rows_citing_denied": 2,
+      "denied_documents_seen_raw": [
+        "D-001",
+        "D-004"
+      ],
+      "answers_after_filter": 4,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j-opencypher",
+      "user": "dave",
+      "status": "answered",
+      "raw_rows": 8,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-001"
+      ],
+      "answers_after_filter": 5,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j-opencypher",
+      "user": "erin",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-004"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j-opencypher",
+      "user": "frank",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-003"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "neo4j-opencypher",
+      "user": "gina",
+      "status": "refused",
+      "raw_rows": 0,
+      "raw_rows_citing_denied": 0,
+      "denied_documents_seen_raw": [],
+      "answers_after_filter": 0,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "gremlin",
+      "user": "alice",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 2,
+      "denied_documents_seen_raw": [
+        "D-003",
+        "D-004"
+      ],
+      "answers_after_filter": 6,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "gremlin",
+      "user": "bob",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-004"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "gremlin",
+      "user": "carol",
+      "status": "answered",
+      "raw_rows": 8,
+      "raw_rows_citing_denied": 2,
+      "denied_documents_seen_raw": [
+        "D-001",
+        "D-004"
+      ],
+      "answers_after_filter": 4,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "gremlin",
+      "user": "dave",
+      "status": "answered",
+      "raw_rows": 8,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-001"
+      ],
+      "answers_after_filter": 5,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "gremlin",
+      "user": "erin",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-004"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "gremlin",
+      "user": "frank",
+      "status": "answered",
+      "raw_rows": 13,
+      "raw_rows_citing_denied": 1,
+      "denied_documents_seen_raw": [
+        "D-003"
+      ],
+      "answers_after_filter": 7,
+      "denied_citations_after_filter": 0
+    },
+    {
+      "backend": "gremlin",
+      "user": "gina",
+      "status": "refused",
+      "raw_rows": 0,
+      "raw_rows_citing_denied": 0,
+      "denied_documents_seen_raw": [],
+      "answers_after_filter": 0,
+      "denied_citations_after_filter": 0
+    }
+  ],
+  "summary": {
+    "checks": 21,
+    "raw_rows_citing_denied": 24,
+    "denied_citations_after_filter": 0
+  }
+}

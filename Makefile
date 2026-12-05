@@ -7,14 +7,16 @@ PROFILE ?=
 
 NEPTUNE_IMAGE := parity-lab/neptune-gremlin:3.8.1
 REPORT_STEM := parity-report
+PIVOT_STEM := pivot-probe
 ifeq ($(PROFILE),neptune-local)
 export PARITY_BACKENDS := neo4j,neo4j-opencypher,gremlin,neptune-local
 REPORT_STEM := parity-report-neptune-local
+PIVOT_STEM := pivot-probe-neptune-local
 endif
 PROFILE_ARGS := $(if $(PROFILE),--profile $(PROFILE))
 
 .DEFAULT_GOAL := help
-.PHONY: help env up down reset seed check backends lint fmt unit integration test report audit-verify serve all neptune-image
+.PHONY: help env up down reset seed check backends lint fmt unit integration test report pivot audit-verify serve all neptune-image
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -72,10 +74,13 @@ test: ## All tests (needs make up and make seed)
 report: ## Run the parity matrix and write results/$(REPORT_STEM).{json,md}
 	$(UV) run parity report --stem $(REPORT_STEM)
 
+pivot: ## Run the retrieval-pivot probe (raw leak vs. after the access layer) and write results/$(PIVOT_STEM).json
+	$(UV) run parity pivot --stem $(PIVOT_STEM)
+
 audit-verify: ## Check the audit log hash chain
 	$(UV) run parity audit-verify
 
 serve: ## Serve the HTTP API on 127.0.0.1:8090
 	$(UV) run parity serve
 
-all: up seed lint test report audit-verify ## Everything, from a stopped stack to a fresh report
+all: up seed lint test report pivot audit-verify ## Everything, from a stopped stack to a fresh report

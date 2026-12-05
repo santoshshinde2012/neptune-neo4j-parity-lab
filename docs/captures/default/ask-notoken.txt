@@ -1,0 +1,3 @@
+$ curl -s 127.0.0.1:8090/ask --json '{"question_id":"Q18"}' -w '\nHTTP %{http_code}\n'   # no token
+{"detail":"a valid bearer token is required"}
+HTTP 401

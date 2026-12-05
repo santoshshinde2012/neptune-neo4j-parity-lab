@@ -1,0 +1,23 @@
+$ make up PROFILE=neptune-local
+.env already exists, leaving it unchanged
+/Applications/Xcode.app/Contents/Developer/usr/bin/make neptune-image
+docker build -q -t parity-lab/neptune-gremlin:3.8.1 -f deploy/floci/Dockerfile.gremlin deploy/floci
+sha256:a43f9db4de42b723724c4d45fd984f96fdd336527c3df2dded4aafe4a9910524
+docker compose --profile neptune-local up -d --wait
+ Container parity-lab-keycloak-1 Running 
+ Container parity-lab-neo4j-1 Running 
+ Container parity-lab-gremlin-1 Running 
+ Container parity-lab-floci-1 Creating 
+ Container parity-lab-floci-1 Created 
+ Container parity-lab-floci-1 Starting 
+ Container parity-lab-floci-1 Started 
+ Container parity-lab-neo4j-1 Waiting 
+ Container parity-lab-gremlin-1 Waiting 
+ Container parity-lab-keycloak-1 Waiting 
+ Container parity-lab-floci-1 Waiting 
+ Container parity-lab-neo4j-1 Healthy 
+ Container parity-lab-gremlin-1 Healthy 
+ Container parity-lab-keycloak-1 Healthy 
+ Container parity-lab-floci-1 Healthy 
+uv run parity neptune-local up
+{"cluster": "parity-lab", "gremlin": "ws://127.0.0.1:8182/gremlin", "engine": "1.5.0.1", "iam_auth": true}

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-05T16:05:42+00:00",
+    "generated_at": "2026-12-05T18:10:17+00:00",
     "lab_version": "0.1.0",
     "target_neptune_engine": "1.5.0.1",
     "principals": "keycloak",
@@ -14,19 +14,19 @@
     "fidelity": "Local results are Neptune-shaped, not Neptune. The Gremlin backends are Apache TinkerPop Gremlin Server with TinkerGraph (directly, or behind the Floci Neptune emulator), and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune. No timing here is a Neptune benchmark."
   },
   "summary": {
-    "questions": 17,
-    "portable": 9,
+    "questions": 18,
+    "portable": 10,
     "rewrite": 6,
     "blocked": 2,
     "users": 7,
-    "cases_compared": 154,
-    "cases_matched": 154,
+    "cases_compared": 161,
+    "cases_matched": 161,
     "cases_differed": 0,
-    "refusal_cases_compared": 41,
+    "refusal_cases_compared": 42,
     "by_backend": {
       "gremlin": {
-        "compared": 112,
-        "matched": 112
+        "compared": 119,
+        "matched": 119
       },
       "neo4j-opencypher": {
         "compared": 42,
@@ -1089,9 +1089,9 @@
       "expected": "rewrite",
       "findings": [
         {
-          "rule": "NEP001",
-          "message": "CALL of a procedure is not supported (only Neptune's own neptune.read() is)",
-          "fix": "Rewrite without the procedure, or move it to app code",
+          "rule": "NEP015",
+          "message": "The SEARCH clause (Neo4j full-text and vector search, Cypher 25) is not in Neptune's clause list",
+          "fix": "Use a CONTAINS filter, or OpenSearch full-text search for ranked results",
           "source": "https://docs.aws.amazon.com/neptune/latest/userguide/feature-opencypher-compliance.html"
         }
       ],
@@ -1104,7 +1104,7 @@
         "compared": 14,
         "matched": 14
       },
-      "note": "The rewrite is a substring match, not ranked full-text search. On Neptune, ranked search needs OpenSearch.",
+      "note": "Neo4j form uses the Cypher 25 SEARCH clause (Neo4j 2026.09+), which replaces the deprecated db.index.fulltext.queryNodes procedure. The rewrite is a substring match, not ranked full-text search. On Neptune, ranked search needs OpenSearch.",
       "users": {
         "alice": {
           "baseline": "answered",
@@ -1705,6 +1705,94 @@
         "frank": {
           "baseline": "answered",
           "answers": 3,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "gina": {
+          "baseline": "refused",
+          "answers": 0,
+          "backends": {
+            "gremlin": {
+              "status": "refused",
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "Q18",
+      "title": "Which facts link out from entities in readable passages that mention a keyword? (retrieval pivot)",
+      "classification": "portable",
+      "expected": "portable",
+      "findings": [],
+      "rewrite_findings": [],
+      "compared_backends": [
+        "gremlin"
+      ],
+      "cases": {
+        "compared": 7,
+        "matched": 7
+      },
+      "note": "Hybrid retrieval: a keyword seed, then one graph hop. The hop is filtered too, because an allowed seed can link to facts from a denied document. `parity pivot` runs the unfiltered form to show the app layer still blocks the leak.",
+      "users": {
+        "alice": {
+          "baseline": "answered",
+          "answers": 6,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "bob": {
+          "baseline": "answered",
+          "answers": 7,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "carol": {
+          "baseline": "answered",
+          "answers": 4,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "dave": {
+          "baseline": "answered",
+          "answers": 5,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "erin": {
+          "baseline": "answered",
+          "answers": 7,
+          "backends": {
+            "gremlin": {
+              "status": "answered",
+              "match": true
+            }
+          }
+        },
+        "frank": {
+          "baseline": "answered",
+          "answers": 7,
           "backends": {
             "gremlin": {
               "status": "answered",

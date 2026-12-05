@@ -131,6 +131,32 @@ def cmd_report(settings: Settings, args: argparse.Namespace) -> int:
     return 1 if report["summary"]["cases_differed"] else 0
 
 
+def _principals(container: Container, mode: str) -> dict[str, Principal]:
+    users = load_users(container.settings.seed_dir)
+    if mode == "keycloak":
+        return {u.username: _principal_for(container, u.username) for u in users}
+    return {u.username: Principal(f"static-{u.username}", u.username, tuple(sorted(u.groups))) for u in users}
+
+
+def cmd_pivot(settings: Settings, args: argparse.Namespace) -> int:
+    from parity_lab.pivot import render_table, run_pivot_probe
+
+    container = _container(settings)
+    try:
+        result = run_pivot_probe(container.backends, _principals(container, args.principals))
+    finally:
+        container.close()
+    settings.results_dir.mkdir(parents=True, exist_ok=True)
+    stem = args.stem or "pivot-probe"
+    path = settings.results_dir / f"{stem}.json"
+    path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(render_table(result))
+    print(json.dumps({"summary": result["summary"], "file": str(path)}))
+    leaked = result["summary"]["denied_citations_after_filter"]
+    proven = result["summary"]["raw_rows_citing_denied"] > 0
+    return 0 if leaked == 0 and proven else 1
+
+
 def cmd_audit_verify(settings: Settings, _: argparse.Namespace) -> int:
     intact, entries = AuditLog.verify(settings.audit_path)
     print(json.dumps({"path": str(settings.audit_path), "intact": intact, "entries": entries}))
@@ -201,6 +227,10 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--principals", choices=["keycloak", "static"], default="keycloak")
     report.add_argument("--stem", help="file name stem in the results folder (default parity-report)")
     report.set_defaults(func=cmd_report)
+    pivot = sub.add_parser("pivot", help="run the retrieval-pivot probe on every enabled backend")
+    pivot.add_argument("--principals", choices=["keycloak", "static"], default="keycloak")
+    pivot.add_argument("--stem", help="file name stem in the results folder (default pivot-probe)")
+    pivot.set_defaults(func=cmd_pivot)
     sub.add_parser("audit-verify", help="check the audit log hash chain").set_defaults(func=cmd_audit_verify)
     sub.add_parser("serve", help="serve the HTTP API on 127.0.0.1").set_defaults(func=cmd_serve)
     nl = sub.add_parser("neptune-local", help="manage the Floci Neptune cluster (make up PROFILE=neptune-local)")

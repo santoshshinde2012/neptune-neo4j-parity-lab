@@ -5,14 +5,14 @@
 
 A small, local lab that answers one question before any cloud spend: **if a graph app runs on Neo4j today, which of its queries would carry over to Amazon Neptune Database, which need a rewrite, and which are blocked?**
 
-It runs the same 17 questions on Neo4j (Cypher), on Neo4j with Neptune-ready openCypher text, on Apache TinkerPop Gremlin Server (the Gremlin dialect Neptune speaks), and optionally on a local Neptune emulation (Floci) that you reach through the real Neptune management API. Every answer goes through the same deny-by-default access check, driven by Keycloak tokens, and must cite only documents the caller may read.
+It runs the same 18 questions on Neo4j (Cypher), on Neo4j with Neptune-ready openCypher text, on Apache TinkerPop Gremlin Server (the Gremlin dialect Neptune speaks), and optionally on a local Neptune emulation (Floci) that you reach through the real Neptune management API. Every answer goes through the same deny-by-default access check, driven by Keycloak tokens, and must cite only documents the caller may read.
 
 Everything runs on your laptop with Docker. All data is synthetic.
 
 ## What you get
 
 - **Pluggable backends behind small ports.** `neo4j` (Cypher baseline), `neo4j-opencypher` (Neptune-ready text), `gremlin` (TinkerPop 3.8.1, the line Neptune 1.5 supports), `neptune-local` (Floci Neptune emulation, opt-in) and `memory` (a pure-Python reference backend). Run `make backends` to list them.
-- **An openCypher checker.** 14 rules (NEP001 to NEP014), each linked to the AWS page that documents the limit. It sorts each question into portable, rewrite or blocked, for a chosen Neptune engine version.
+- **An openCypher checker.** 15 rules (NEP001 to NEP015), each linked to the AWS page that documents the limit. It sorts each question into portable, rewrite or blocked, for a chosen Neptune engine version.
 - **Deny-by-default authorization in the app layer.** Keycloak issues tokens with group claims. The app checks the signature, issuer, audience and expiry, works out the readable documents from the graph's own `Group -CAN_READ-> Document` edges, passes them into every query and filters every hop, then drops any answer whose citation points at a document the caller cannot read. Refusals all look the same.
 - **Audit, logs and metrics.** A hash-chained JSONL audit log (IDs only, never text or tokens), JSON logs with secret redaction, and Prometheus metrics.
 - **A parity report.** `results/parity-report.md` and `.json` compare every question, for every demo user, on every backend that can run it.
@@ -45,7 +45,7 @@ make down                          # deletes the cluster and stops everything
 
 Floci needs the Docker socket and uses host ports 8182 to 8184 plus 24566. What it emulates, what it does not, and how it compares with LocalStack and graph-notebook: [docs/local-neptune-options.md](docs/local-neptune-options.md).
 
-Other targets: `make check` (checker only, no Docker), `make unit`, `make lint`, `make audit-verify`, `make serve`, `make down`, `make reset`. Run `make help` for the list.
+Other targets: `make check` (checker only, no Docker), `make pivot` (retrieval-pivot leak probe), `make unit`, `make lint`, `make audit-verify`, `make serve`, `make down`, `make reset`. Run `make help` for the list.
 
 Ask one question as a demo user:
 
@@ -100,31 +100,52 @@ flowchart LR
 | Q09 | Which parts have a readable supplier? | rewrite | COLLECT and EXISTS subqueries |
 | Q10 | Which vendors and parts appear in readable supply facts? | rewrite | CALL subquery with a scope clause and UNION |
 | Q11 | What is the shortest readable chain between two entities? | blocked | shortestPath (Gremlin can do it) |
-| Q12 | Which readable documents mention a keyword? | rewrite | full-text index procedure |
+| Q12 | Which readable documents mention a keyword? | rewrite | Neo4j `SEARCH` clause on a full-text index (NEP015) |
 | Q13 | Which readable passages are closest to a query vector? | blocked | vector index procedure |
 | Q14 | Show a document field chosen at run time | rewrite | dynamic property access |
 | Q15 | Which readable documents were reviewed since a date? | rewrite | temporal types |
 | Q16 | Which readable documents were reviewed most recently? | rewrite | computed LIMIT |
 | Q17 | Which entities share a community with an entity? | portable | |
+| Q18 | Which facts link out from entities in readable passages that mention a keyword? | portable | retrieval pivot, access checked on the hop |
 
 The demo realm has seven made-up users: alice (procurement), bob (risk), carol (legal), dave (finance), erin (procurement and risk), frank (procurement and finance) and gina (no groups, so every question is refused).
 
-## Latest results
+## Results
 
-From `make report` with real Keycloak tokens, checker target Neptune engine 1.5.0.1:
+The proof of concept was run end to end on a Mac on 2026-12-05, once with the default stack and once with `PROFILE=neptune-local`. Full write-up, method and phase-2 plan: [docs/results.md](docs/results.md).
 
-| Measure | Value |
-| --- | ---: |
-| Portable as written | 9 |
-| Need a rewrite | 6 |
-| Blocked in Neptune openCypher | 2 |
-| Cases compared with the Neo4j baseline | 154 |
-| Cases that matched | 154 |
-| Refusal cases compared | 41 |
+| Measure | Default profile | `PROFILE=neptune-local` |
+| --- | ---: | ---: |
+| Portable / rewrite / blocked on Neptune 1.5.0.1 | 10 / 6 / 2 | 10 / 6 / 2 |
+| Cases that matched the Neo4j baseline | 161 of 161 | 280 of 280 |
+| By backend | `gremlin` 119/119, `neo4j-opencypher` 42/42 | `gremlin` 119/119, `neptune-local` 119/119, `neo4j-opencypher` 42/42 |
+| Refusal cases compared | 42 | 78 |
+| Tests | 125 unit; 181 passed, 15 skipped in total | 125 unit; 196 passed in total |
+| Retrieval pivot: raw rows citing a denied document | 24 | 32 |
+| Retrieval pivot: denied citations after the access layer | 0 | 0 |
+| Audit chain | intact | intact |
 
-See [`results/parity-report.md`](results/parity-report.md) for the full matrix.
+See [`results/parity-report.md`](results/parity-report.md) and [`results/parity-report-neptune-local.md`](results/parity-report-neptune-local.md) for the full matrices, and `results/pivot-probe*.json` for the pivot probe.
 
-With `PROFILE=neptune-local`, the Floci backend is compared too: 266 of 266 cases matched (Gremlin Server 112 of 112, neptune-local 112 of 112, openCypher rewrites 42 of 42). See [`results/parity-report-neptune-local.md`](results/parity-report-neptune-local.md).
+**Parity report and the retrieval-pivot probe** (default profile):
+
+![make seed and make report output](docs/images/terminal-parity-report.png)
+
+![make pivot output: raw leaks found, none left after the access layer](docs/images/terminal-pivot-probe.png)
+
+**Allowed vs denied user on the HTTP API.** alice gets cited answers, gina (no groups) is refused, and a call with no token gets HTTP 401:
+
+![POST /ask as alice, as gina and with no token](docs/images/api-ask-allowed-vs-denied.png)
+
+**The seeded graph in Neo4j Browser:**
+
+![Neo4j Browser showing the seeded graph](docs/images/neo4j-browser-graph.png)
+
+**Local Neptune emulation (Floci) run:**
+
+![make up, seed, test, report and audit-verify with PROFILE=neptune-local](docs/images/neptune-local-floci-run.png)
+
+More snapshots (test run, audit check, metrics, the pivot paths in Neo4j Browser) are listed in [docs/results.md](docs/results.md#snapshots). The Neo4j Browser pictures are real browser screenshots. The terminal pictures are renderings of the real captured command output, which is kept in [`docs/captures/`](docs/captures/).
 
 ## Design: SOLID in practice
 

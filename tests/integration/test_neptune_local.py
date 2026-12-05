@@ -55,6 +55,16 @@ def test_same_answers_as_gremlin_server(pair: dict[str, GraphBackend], tmp_path:
     assert answer.normalized() == service.ask(carol, "Q04", "gremlin").normalized()
 
 
+def test_pivot_leak_is_blocked_on_neptune_local(pair: dict[str, GraphBackend]) -> None:
+    from parity_lab.pivot import run_pivot_probe
+
+    users = {"alice": Principal("a", "alice", ("procurement",)), "gina": Principal("g", "gina", ())}
+    result = run_pivot_probe({"neptune-local": pair["neptune-local"]}, users)
+    alice = next(r for r in result["rows"] if r["user"] == "alice")
+    assert alice["denied_documents_seen_raw"] == ["D-003", "D-004"]
+    assert result["summary"]["denied_citations_after_filter"] == 0
+
+
 def test_unsigned_handshake_still_works_because_floci_does_not_verify(enabled: Settings) -> None:
     """Documents a fidelity gap: real Neptune with IAM auth would reject this connection."""
     adapter = build_adapter(enabled.model_copy(update={"neptune_local_iam_auth": False}))

@@ -155,7 +155,7 @@ _QUESTIONS: tuple[Question, ...] = (
         id="Q12",
         title="Which readable documents mention a keyword? (full-text index)",
         cypher=(
-            "CALL db.index.fulltext.queryNodes('passage_text', $term) YIELD node "
+            "MATCH (node:Passage) SEARCH node IN (FULLTEXT INDEX passage_text FOR $term LIMIT 50) "
             "MATCH (d:Document)-[:HAS_PASSAGE]->(node) WHERE d.id IN $docs "
             "RETURN d.title AS answer, [node.id] AS citations"
         ),
@@ -167,7 +167,9 @@ _QUESTIONS: tuple[Question, ...] = (
         params={"term": "calibration"},
         expected="rewrite",
         note=(
-            "The rewrite is a substring match, not ranked full-text search. On Neptune, ranked search needs OpenSearch."
+            "Neo4j form uses the Cypher 25 SEARCH clause (Neo4j 2026.09+), which replaces the deprecated "
+            "db.index.fulltext.queryNodes procedure. The rewrite is a substring match, not ranked full-text search. "
+            "On Neptune, ranked search needs OpenSearch."
         ),
     ),
     Question(
@@ -236,6 +238,22 @@ _QUESTIONS: tuple[Question, ...] = (
             "RETURN b.name AS answer, collect(p.id) AS citations"
         ),
         params={"entity": "Sensor-Y"},
+    ),
+    Question(
+        id="Q18",
+        title="Which facts link out from entities in readable passages that mention a keyword? (retrieval pivot)",
+        cypher=(
+            "MATCH (d:Document)-[:HAS_PASSAGE]->(s:Passage)-[:MENTIONS]->(:Entity)-[f]-(:Entity) "
+            "WHERE d.id IN $docs AND toLower(s.text) CONTAINS toLower($term) AND f.doc IN $docs "
+            "RETURN startNode(f).name + ' ' + type(f) + ' ' + endNode(f).name AS answer, "
+            "[s.id, f.passage] AS citations"
+        ),
+        params={"term": "calibration"},
+        note=(
+            "Hybrid retrieval: a keyword seed, then one graph hop. The hop is filtered too, because an allowed seed "
+            "can link to facts from a denied document. `parity pivot` runs the unfiltered form to show the app layer "
+            "still blocks the leak."
+        ),
     ),
 )
 
