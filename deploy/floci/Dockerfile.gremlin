@@ -1,0 +1,3 @@
+# Gremlin Server for the Floci Neptune emulator, with string (ANY) IDs like Neptune.
+FROM tinkerpop/gremlin-server:3.8.1@sha256:d7b23b4b6773a521cb70cf82c68584a6c68e35019c1357ab4c9371c4e843d651
+COPY tinkergraph-empty.properties /opt/gremlin-server/conf/tinkergraph-empty.properties

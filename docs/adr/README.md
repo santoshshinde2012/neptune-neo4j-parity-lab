@@ -8,3 +8,5 @@
 | [0004](0004-string-ids-and-graph-acl-model.md) | String IDs everywhere and access edges in the graph | Accepted |
 | [0005](0005-static-opencypher-checker.md) | A static checker for Neptune openCypher limits | Accepted |
 | [0006](0006-dev-only-password-grant.md) | Password grant only for the local demo client | Accepted |
+| [0007](0007-ports-adapters-and-backend-registry.md) | Ports and adapters, a backend registry, and one composition root | Accepted |
+| [0008](0008-floci-for-local-neptune.md) | Floci as the local Neptune emulator (neptune-local) | Accepted |

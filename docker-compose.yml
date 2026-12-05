@@ -2,6 +2,8 @@
 #   neo4j    : the Cypher baseline (Neo4j Community)
 #   gremlin  : Apache TinkerPop Gremlin Server, the local Neptune-shaped stand-in (Neptune 1.5.x supports Gremlin 3.8.0 to 3.8.1)
 #   keycloak : sign-in, users and groups for the app-layer access rules (development mode, local only)
+#   floci    : profile neptune-local only. The Floci AWS emulator's Neptune management API; each cluster it creates
+#              runs a Gremlin Server container (parity-lab/neptune-gremlin, built by `make up PROFILE=neptune-local`).
 # Images are pinned by multi-architecture digest. Secrets come only from .env (see .env.example and `make env`).
 name: ${COMPOSE_PROJECT_NAME:-parity-lab}
 
@@ -87,6 +89,34 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
+
+  floci:
+    profiles: ["neptune-local"]
+    image: floci/floci:2.6.0@sha256:8e4febf54c41f18b68d7970e81143fea68ed5f50c54688fae0f23a122587a7b5
+    cap_drop: [ALL]
+    # The entrypoint drops from root to the floci user (chroot --userspec), which needs these.
+    cap_add: [SETUID, SETGID, CHOWN, SYS_CHROOT]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    environment:
+      FLOCI_SERVICES_NEPTUNE_PROXY_BASE_PORT: "8182"
+      FLOCI_SERVICES_NEPTUNE_PROXY_MAX_PORT: "8184"
+      FLOCI_SERVICES_NEPTUNE_DEFAULT_IMAGE: parity-lab/neptune-gremlin:3.8.1
+      FLOCI_STORAGE_MODE: memory
+    volumes:
+      # Floci starts one container per Neptune cluster, so it needs the Docker socket. This is a lot of power for a
+      # container: keep this profile on a development machine and stop it when you are done (make down).
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "127.0.0.1:${FLOCI_PORT:-24566}:4566"
+      - "127.0.0.1:8182-8184:8182-8184"
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
 
 volumes:
   neo4j-data:

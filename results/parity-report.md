@@ -1,8 +1,8 @@
 # Parity report
 
-Generated 2026-12-05T11:50:41+00:00 by lab version 0.1.0. Checker target: Neptune engine 1.5.0.1. Principals from: keycloak.
+Generated 2026-12-05T12:45:03+00:00 by lab version 0.1.0. Checker target: Neptune engine 1.5.0.1. Principals from: keycloak.
 
-> Local results are Neptune-shaped, not Neptune. The Gremlin backend is Apache TinkerPop Gremlin Server with TinkerGraph, and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune. No timing here is a Neptune benchmark.
+> Local results are Neptune-shaped, not Neptune. The Gremlin backends are Apache TinkerPop Gremlin Server with TinkerGraph (directly, or behind the Floci Neptune emulator), and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune. No timing here is a Neptune benchmark.
 
 ## Summary
 
@@ -20,9 +20,11 @@ Generated 2026-12-05T11:50:41+00:00 by lab version 0.1.0. Checker target: Neptun
 
 ## Backends
 
-- `neo4j`: Neo4j/2026.10.2
-- `neo4j-opencypher`: Neo4j/2026.10.2
-- `gremlin`: Apache TinkerPop Gremlin Server 3.8.1 (TinkerGraph)
+| Backend | Engine | Matched the baseline |
+| --- | --- | ---: |
+| `neo4j` | Neo4j/2026.10.2 | baseline |
+| `neo4j-opencypher` | Neo4j/2026.10.2 | 42/42 |
+| `gremlin` | Apache TinkerPop Gremlin Server 3.8.1 (TinkerGraph) | 112/112 |
 
 ## Questions
 
@@ -46,7 +48,7 @@ Generated 2026-12-05T11:50:41+00:00 by lab version 0.1.0. Checker target: Neptun
 | Q16 | Which readable documents were reviewed most recently? (computed LIMIT) | rewrite | NEP008 | `neo4j-opencypher`, `gremlin` | 14/14 |
 | Q17 | Which entities share a community with an entity, backed by a readable passage? | portable | none | `gremlin` | 7/7 |
 
-## Answered or refused, per user (Neo4j Cypher baseline)
+## Answered or refused, per user (baseline `neo4j`)
 
 | ID | alice | bob | carol | dave | erin | frank | gina |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -90,4 +92,4 @@ Generated 2026-12-05T11:50:41+00:00 by lab version 0.1.0. Checker target: Neptun
 
 ## Differences
 
-None. Every compared case matched the Neo4j Cypher baseline.
+None. Every compared case matched the baseline.

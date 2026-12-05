@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 
 from parity_lab.audit import AuditLog
+from parity_lab.config import Settings
 from parity_lab.model import Row, Seed, load_seed
 from parity_lab.questions import Question
 
@@ -17,6 +20,18 @@ SEED_DIR = ROOT / "data" / "seed"
 @pytest.fixture(scope="session")
 def seed() -> Seed:
     return load_seed(SEED_DIR)
+
+
+@pytest.fixture(scope="session")
+def settings() -> Settings:
+    cfg = Settings()
+    try:
+        httpx.get(cfg.jwks_url, timeout=5).raise_for_status()
+    except httpx.HTTPError as exc:
+        if os.environ.get("PARITY_REQUIRE_STACK") == "1":
+            pytest.fail(f"stack not reachable: {exc}")
+        pytest.skip("stack not running; run make up && make seed")
+    return cfg
 
 
 @pytest.fixture
@@ -40,6 +55,9 @@ class FakeAdapter:
     def readable_documents(self, groups: Sequence[str]) -> set[str]:
         return set().union(*(self._reads.get(g, set()) for g in groups)) if groups else set()
 
+    def calls(self) -> int:
+        return 0 if self.last_params is None else 1
+
     def supports(self, question: Question) -> bool:
         return self._supported
 
@@ -52,3 +70,11 @@ class FakeAdapter:
 
     def close(self) -> None:
         pass
+
+
+def make_service(backends: Mapping[str, Any], audit: AuditLog, questions: Mapping[str, Question] | None = None) -> Any:
+    from parity_lab.questions import QUESTIONS
+    from parity_lab.service import AskService
+    from parity_lab.telemetry import TelemetryObserver
+
+    return AskService(backends, questions or QUESTIONS, TelemetryObserver(audit))

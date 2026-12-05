@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from types import MappingProxyType
 from typing import Any
 
 from gremlin_python.process.graph_traversal import __
@@ -297,3 +298,26 @@ def community_peers(g: Any, p: dict[str, Any]) -> list[Row]:
         .to_list()
     )
     return [Row(r["b"], (r["p"],)) for r in rows]
+
+
+# Question ID to Gremlin form. Q13 (vector search) has none: Neptune Database has no vector index.
+GREMLIN_FORMS: Mapping[str, GremlinQuery] = MappingProxyType(
+    {
+        "Q01": readable_documents,
+        "Q02": who_supplies,
+        "Q03": parts_from_vendor,
+        "Q04": vendor_risk,
+        "Q05": high_risk_parts,
+        "Q06": neighborhood,
+        "Q07": passages_per_document,
+        "Q08": vendors_without_high_risk,
+        "Q09": parts_with_supplier,
+        "Q10": supply_parties,
+        "Q11": shortest_chain,
+        "Q12": keyword_search,
+        "Q14": document_field,
+        "Q15": reviewed_since,
+        "Q16": latest_reviewed,
+        "Q17": community_peers,
+    }
+)

@@ -1,16 +1,17 @@
 {
   "meta": {
-    "generated_at": "2026-12-05T11:50:41+00:00",
+    "generated_at": "2026-12-05T12:45:03+00:00",
     "lab_version": "0.1.0",
     "target_neptune_engine": "1.5.0.1",
     "principals": "keycloak",
+    "baseline": "neo4j",
     "backends": {
       "neo4j": "Neo4j/2026.10.2",
       "neo4j-opencypher": "Neo4j/2026.10.2",
       "gremlin": "Apache TinkerPop Gremlin Server 3.8.1 (TinkerGraph)"
     },
     "python": "3.12.9",
-    "fidelity": "Local results are Neptune-shaped, not Neptune. The Gremlin backend is Apache TinkerPop Gremlin Server with TinkerGraph, and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune. No timing here is a Neptune benchmark."
+    "fidelity": "Local results are Neptune-shaped, not Neptune. The Gremlin backends are Apache TinkerPop Gremlin Server with TinkerGraph (directly, or behind the Floci Neptune emulator), and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove a query runs on Neptune. No timing here is a Neptune benchmark."
   },
   "summary": {
     "questions": 17,
@@ -21,7 +22,17 @@
     "cases_compared": 154,
     "cases_matched": 154,
     "cases_differed": 0,
-    "refusal_cases_compared": 41
+    "refusal_cases_compared": 41,
+    "by_backend": {
+      "gremlin": {
+        "compared": 112,
+        "matched": 112
+      },
+      "neo4j-opencypher": {
+        "compared": 42,
+        "matched": 42
+      }
+    }
   },
   "questions": [
     {

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from parity_lab.adapter.base import GraphAdapter
 from parity_lab.auth import Principal
 from parity_lab.checker import classify
 from parity_lab.model import load_users
+from parity_lab.ports import GraphBackend
 from parity_lab.questions import QUESTIONS
 from parity_lab.service import AskService
 from tests.conftest import SEED_DIR
@@ -17,12 +17,12 @@ def p(name: str, *groups: str) -> Principal:
     return Principal(f"it-{name}", name, tuple(sorted(groups)))
 
 
-def test_versions_are_reported(adapters: dict[str, GraphAdapter]) -> None:
+def test_versions_are_reported(adapters: dict[str, GraphBackend]) -> None:
     assert "neo4j" in adapters["neo4j"].server_version().lower()
     assert "3.8.1" in adapters["gremlin"].server_version()
 
 
-def test_group_reads_match(adapters: dict[str, GraphAdapter]) -> None:
+def test_group_reads_match(adapters: dict[str, GraphBackend]) -> None:
     for groups in (["procurement"], ["risk"], ["legal"], ["finance"], ["procurement", "finance"], []):
         assert adapters["neo4j"].readable_documents(groups) == adapters["gremlin"].readable_documents(groups)
 

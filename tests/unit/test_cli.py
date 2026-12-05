@@ -26,3 +26,14 @@ def test_check_command(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Q11  blocked" in out
     assert main(["check", "--engine", "1.4.8.1"]) == 0
     assert "Q06  blocked" in capsys.readouterr().out
+
+
+def test_backends_command(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--backends", "gremlin,memory", "backends"]) == 0
+    out = capsys.readouterr().out
+    assert "* memory" in out and "  neptune-local" in out and "* neo4j " in out
+
+
+def test_unknown_backend_name_is_a_clean_error(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--backends", "no-such-engine", "seed"]) == 3
+    assert "unknown backend 'no-such-engine'" in capsys.readouterr().err

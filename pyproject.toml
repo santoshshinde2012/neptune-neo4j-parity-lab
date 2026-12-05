@@ -8,6 +8,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Santosh Shinde" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "boto3>=1.40",
     "fastapi>=0.115",
     "gremlinpython==3.8.1",
     "httpx>=0.28",
@@ -21,6 +22,14 @@ dependencies = [
 
 [project.scripts]
 parity = "parity_lab.cli:main"
+
+# Graph backends. A new engine is one module plus one line here; the core is not edited.
+[project.entry-points."parity_lab.backends"]
+neo4j = "parity_lab.backends.neo4j:CYPHER"
+neo4j-opencypher = "parity_lab.backends.neo4j:OPENCYPHER"
+gremlin = "parity_lab.backends.gremlin:SPEC"
+neptune-local = "parity_lab.backends.neptune_local:SPEC"
+memory = "parity_lab.backends.memory:SPEC"
 
 [dependency-groups]
 dev = [
@@ -68,5 +77,5 @@ files = ["src"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["gremlin_python.*"]
+module = ["gremlin_python.*", "boto3.*", "botocore.*"]
 ignore_missing_imports = true

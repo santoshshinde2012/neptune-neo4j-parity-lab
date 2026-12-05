@@ -31,6 +31,24 @@ class Settings(BaseSettings):
     query_timeout_seconds: float = 10.0
     api_host: str = "127.0.0.1"
     api_port: int = 8090
+    # Which registered backends to build (comma separated), and which one is the parity baseline.
+    backends: str = "neo4j,neo4j-opencypher,gremlin"
+    baseline_backend: str = "neo4j"
+    # neptune-local: the Floci AWS emulator. The access keys are Floci's fixed dummy values, not secrets.
+    floci_url: str = "http://127.0.0.1:24566"
+    floci_version: str = "2.6.0"
+    neptune_local_cluster: str = "parity-lab"
+    neptune_local_region: str = "us-east-1"
+    neptune_local_iam_auth: bool = True
+    neptune_local_access_key_id: str = "test"
+    neptune_local_secret_access_key: SecretStr = SecretStr("test")
+
+    @property
+    def backend_names(self) -> list[str]:
+        names = [n.strip() for n in self.backends.split(",") if n.strip()]
+        if self.baseline_backend not in names:
+            names.insert(0, self.baseline_backend)
+        return list(dict.fromkeys(names))
 
     @property
     def issuer(self) -> str:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+from types import SimpleNamespace
 
 import jwt
 import pytest
@@ -39,8 +40,8 @@ def test_tampered_token_is_rejected(settings: Settings, verifier: TokenVerifier)
 
 
 def test_api_with_real_tokens(settings: Settings, service: AskService, verifier: TokenVerifier) -> None:
-    app = create_app(settings, service=service, verifier=verifier)
-    with TestClient(app) as client:
+    deps = SimpleNamespace(settings=settings, service=service, verifier=verifier, close=lambda: None)
+    with TestClient(create_app(lambda: deps)) as client:  # type: ignore[arg-type,return-value]
         assert client.post("/ask", json={"question_id": "Q04"}).status_code == 401
         carol = {"Authorization": f"Bearer {password_grant(settings, 'carol')}"}
         alice = {"Authorization": f"Bearer {password_grant(settings, 'alice')}"}

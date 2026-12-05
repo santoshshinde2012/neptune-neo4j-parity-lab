@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Literal
 
 import neo4j
 from neo4j import Driver, GraphDatabase, NotificationDisabledClassification, RoutingControl
 
-from parity_lab.adapter.base import BackendError, QueryNotAvailable
+from parity_lab.backends.registry import BackendContext, BackendSpec
 from parity_lab.checker import neptune_text
 from parity_lab.config import Settings
 from parity_lab.model import Row, Seed
+from parity_lab.ports import BackendError, QueryNotAvailable
 from parity_lab.questions import Question
 
 Dialect = Literal["cypher", "opencypher"]
@@ -30,9 +31,20 @@ def make_driver(settings: Settings) -> Driver:
 
 
 class Neo4jAdapter:
-    def __init__(self, driver: Driver, database: str, dialect: Dialect, target_engine: str, timeout: float) -> None:
+    def __init__(
+        self,
+        driver: Driver,
+        database: str,
+        dialect: Dialect,
+        target_engine: str,
+        timeout: float,
+        *,
+        owns_driver: bool = True,
+    ) -> None:
         self.name = "neo4j" if dialect == "cypher" else "neo4j-opencypher"
         self._driver = driver
+        self._owns_driver = owns_driver
+        self._closed = False
         self._database = database
         self._dialect = dialect
         self._target_engine = target_engine
@@ -122,6 +134,8 @@ class Neo4jAdapter:
             raise BackendError("neo4j is not reachable") from exc
 
     def readable_documents(self, groups: Sequence[str]) -> set[str]:
+        if not groups:
+            return set()
         records = self._read(
             "MATCH (g:Group)-[:CAN_READ]->(d:Document) WHERE g.name IN $groups RETURN DISTINCT d.id AS id",
             {"groups": list(groups)},
@@ -160,4 +174,34 @@ class Neo4jAdapter:
         return str(info.agent)
 
     def close(self) -> None:
-        self._driver.close()
+        if self._owns_driver and not self._closed:
+            self._driver.close()
+        self._closed = True
+
+
+def _shared_driver(ctx: BackendContext) -> Driver:
+    return ctx.resources.get("neo4j-driver", lambda: make_driver(ctx.settings), lambda d: d.close())
+
+
+def _build(dialect: Dialect) -> Callable[[BackendContext], Neo4jAdapter]:
+    def factory(ctx: BackendContext) -> Neo4jAdapter:
+        s = ctx.settings
+        return Neo4jAdapter(
+            _shared_driver(ctx), s.neo4j_database, dialect, s.target_engine, s.query_timeout_seconds, owns_driver=False
+        )
+
+    return factory
+
+
+CYPHER = BackendSpec(
+    name="neo4j",
+    factory=_build("cypher"),
+    description="Neo4j running the original Cypher (the baseline)",
+)
+OPENCYPHER = BackendSpec(
+    name="neo4j-opencypher",
+    factory=_build("opencypher"),
+    description="Neo4j running the Neptune-ready openCypher text chosen by the checker",
+    owns_data=False,
+    compare="rewrite",
+)
