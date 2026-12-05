@@ -241,6 +241,13 @@ RULES: tuple[Rule, ...] = (
         COMPAT_URL,
         _search(r"\b(elementId|vector\.similarity\.\w+)\s*\("),
     ),
+    Rule(
+        "NEP015",
+        "The SEARCH clause (Neo4j full-text and vector search, Cypher 25) is not in Neptune's clause list",
+        "Use a CONTAINS filter, or OpenSearch full-text search for ranked results",
+        COMPLIANCE_URL,
+        _search(r"\bSEARCH\s+[A-Za-z_]\w*\s+IN\s*\("),
+    ),
 )
 
 

@@ -46,7 +46,7 @@ def client(tmp_path: Path) -> TestClient:
 def test_health_questions_metrics(client: TestClient) -> None:
     assert client.get("/health").json() == {"status": "ok"}
     questions = client.get("/questions").json()
-    assert len(questions) == 17
+    assert len(questions) == 18
     assert {q["classification"] for q in questions} == {"portable", "rewrite", "blocked"}
     assert "parity_asks_total" in client.get("/metrics").text
 

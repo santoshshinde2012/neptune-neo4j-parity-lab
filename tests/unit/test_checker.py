@@ -39,6 +39,8 @@ def rules_for(cypher: str, engine: str = TARGET) -> set[str]:
         ("CREATE (a) RETURN a UNION CREATE (b) RETURN b", "NEP012"),
         ("MATCH (n) RETURN elementId(n)", "NEP014"),
         ("RETURN vector.similarity.cosine([1], [1])", "NEP014"),
+        ("MATCH (n:Passage) SEARCH n IN (FULLTEXT INDEX passage_text FOR $t LIMIT 5) RETURN n", "NEP015"),
+        ("MATCH (n:Passage) SEARCH n IN (VECTOR INDEX passage_embedding FOR $v LIMIT 3) SCORE AS s RETURN n", "NEP015"),
     ],
 )
 def test_rule_fires(cypher: str, rule: str) -> None:
@@ -95,7 +97,7 @@ def test_every_rule_cites_an_aws_source() -> None:
 def test_question_classifications_match_expectations() -> None:
     kinds = {q.id: classify(q, TARGET).kind for q in QUESTIONS.values()}
     assert kinds == {q.id: q.expected for q in QUESTIONS.values()}
-    assert sorted(kinds.values()).count("portable") == 9
+    assert sorted(kinds.values()).count("portable") == 10
     assert sorted(kinds.values()).count("rewrite") == 6
     assert sorted(kinds.values()).count("blocked") == 2
 

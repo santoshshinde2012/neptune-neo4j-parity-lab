@@ -1,6 +1,6 @@
 """`memory`: a pure-Python reference backend over the seed. No Docker, no network.
 
-It answers a subset of the questions (the simple, single-hop ones plus Q05) and refuses the rest with
+It answers a subset of the questions (the simple, single-hop ones plus Q05 and Q18) and refuses the rest with
 `QueryNotAvailable`, exactly as a partial engine should. It exists to run the backend contract tests offline and
 to show that a new engine plugs in through the registry without edits to the core.
 """
@@ -73,7 +73,40 @@ def _q07(seed: Seed, p: dict[str, Any]) -> list[Row]:
     return rows
 
 
-FORMS: Mapping[str, Form] = {"Q01": _q01, "Q02": _q02, "Q03": _q03, "Q04": _q04, "Q05": _q05, "Q07": _q07}
+def _pivot(seed: Seed, p: dict[str, Any], *, guarded: bool) -> list[Row]:
+    docs = set(p["docs"])
+    term = str(p["term"]).lower()
+    rows = []
+    for passage in seed.passages:
+        if passage.doc not in docs or term not in passage.text.lower():
+            continue
+        entities = {e for pid, e in seed.mentions() if pid == passage.id}
+        for f in seed.facts:
+            if (f.source in entities or f.target in entities) and (f.doc in docs or not guarded):
+                rows.append(
+                    Row(f"{_entity(seed, f.source)} {f.type} {_entity(seed, f.target)}", (passage.id, f.passage))
+                )
+    return rows
+
+
+def _q18(seed: Seed, p: dict[str, Any]) -> list[Row]:
+    return _pivot(seed, p, guarded=True)
+
+
+def _p01(seed: Seed, p: dict[str, Any]) -> list[Row]:
+    return _pivot(seed, p, guarded=False)
+
+
+FORMS: Mapping[str, Form] = {
+    "Q01": _q01,
+    "Q02": _q02,
+    "Q03": _q03,
+    "Q04": _q04,
+    "Q05": _q05,
+    "Q07": _q07,
+    "Q18": _q18,
+    "P01": _p01,
+}
 
 
 class MemoryAdapter:

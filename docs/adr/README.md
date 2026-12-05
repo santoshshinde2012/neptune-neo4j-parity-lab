@@ -11,3 +11,4 @@
 | [0007](0007-ports-adapters-and-backend-registry.md) | Ports and adapters, a backend registry, and one composition root | Accepted |
 | [0008](0008-floci-for-local-neptune.md) | Floci as the local Neptune emulator (neptune-local) | Accepted |
 | [0009](0009-checker-rules-refresh-2026-12.md) | Refresh the checker rules against the December 2026 Neptune docs | Accepted |
+| [0010](0010-search-clause-rule-and-pivot-probe.md) | A rule for the Neo4j SEARCH clause, and a retrieval-pivot probe | Accepted |
