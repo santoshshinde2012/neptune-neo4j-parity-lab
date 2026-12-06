@@ -21,7 +21,7 @@ x-hardening: &hardening
 services:
   neo4j:
     <<: *hardening
-    image: neo4j:2026.10.2-community-trixie@sha256:eedb3acecd599df040cc3eef195f7b2bc723876b12dbef87de470989a3104bf0
+    image: neo4j:2026.10.2-community-trixie@sha256:b7e43b361ed07269cd64dc00bfc8127f61606062dcf42fbbf12527071419bcd7
     user: "7474:7474"
     environment:
       NEO4J_AUTH: neo4j/${PARITY_NEO4J_PASSWORD:?run make env first}
