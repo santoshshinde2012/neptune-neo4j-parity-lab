@@ -1,6 +1,6 @@
 # Proof of concept results
 
-This page records what the lab showed when it was run end to end on a developer Mac. The final numbers come from `make e2e` and `make e2e PROFILE=neptune-local` on 2026-12-06, each on a fresh stack; the same steps were also followed by hand from a fresh `git clone` using the README. The pictures in [`docs/images/`](images/) are real terminal recordings and browser screenshots of the running lab (see [Snapshots](#snapshots)).
+This page records what the lab showed when it was run end to end on a developer Mac. The final numbers come from `make e2e` and `make e2e PROFILE=neptune-local` on 2026-12-06, each on a fresh stack; both were repeated from a fresh `git clone` of main on 2026-12-06 (after the Dependabot merges of uv 0.13.13 and the rebuilt Neo4j 2026.10.2 image). The pictures in [`docs/images/`](images/) are real terminal recordings and browser screenshots of the running lab (see [Snapshots](#snapshots)).
 
 > Local results are Neptune-shaped, not Neptune. The Gremlin backends run Apache TinkerPop Gremlin Server with TinkerGraph (directly, or behind the Floci Neptune emulator), and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove that a query runs on Neptune. No timing here is a Neptune benchmark.
 
@@ -16,9 +16,9 @@ This page records what the lab showed when it was run end to end on a developer 
 | Cases that matched | 161 | 280 |
 | Cases that differed | 0 | 0 |
 | Refusal cases compared | 42 | 78 |
-| Unit tests (`make unit`, no Docker) | 151 passed, coverage 79.82% (gate 78%) | same |
+| Unit tests (`make unit`, no Docker) | 151 passed, coverage 79.83% (gate 78%) | same |
 | All tests (`make test`) | 207 passed, 15 skipped | 222 passed |
-| Coverage of `make test` (gate 88%) | 89.41% | 89.54% |
+| Coverage of `make test` (gate 88%) | 89.41% | 89.55% |
 | API smoke (`make api-smoke`) | PASS on `neo4j` | PASS on `neo4j` and `neptune-local` |
 | Graceful shutdown of the API | drained, backends closed | drained, backends closed |
 | Retrieval-pivot checks | 21 | 28 |

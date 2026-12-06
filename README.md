@@ -40,7 +40,7 @@ make serve         # HTTP API on 127.0.0.1:8090; in a second terminal: make api-
 make down          # stops everything (keeps the Neo4j volume; make reset deletes it)
 ```
 
-Or run the whole flow in one go, on a fresh stack, and stop it at the end:
+Or run the whole flow in one go, on a fresh stack, and stop it at the end (it first runs `make reset`, which deletes this lab's Docker volumes, because a Neo4j volume keeps the password it was created with):
 
 ```bash
 make e2e                       # default stack

@@ -8,7 +8,7 @@ How to run, check and fix the lab on a laptop. Every command runs from the repos
 | --- | --- |
 | First setup | `uv sync && make env` |
 | Start, load, check | `make up && make seed && make test` |
-| Whole flow on a fresh stack, then stop | `make e2e` or `make e2e PROFILE=neptune-local` |
+| Whole flow on a fresh stack (runs `make reset` first), then stop | `make e2e` or `make e2e PROFILE=neptune-local` |
 | See the effective settings (secrets masked) | `make config` |
 | API on the host | `make serve`, then `make api-smoke` in a second terminal |
 | API as a container | `make api-up`, `make seed`, `make api-smoke API_URL=http://127.0.0.1:28090`, `make api-down` |
