@@ -22,11 +22,15 @@ _LABELS = ("Group", "Document", "Passage", "Entity", "Community")
 
 
 def make_driver(settings: Settings) -> Driver:
-    # The baseline deliberately uses Neo4j-only procedures that Neo4j marks as deprecated; keep logs readable.
+    # Timeouts are bounded so a stopped database fails fast. execute_query retries transient errors (leader
+    # changes, dropped connections) on its own for up to max_transaction_retry_time; we do not add a second loop.
     return GraphDatabase.driver(
         settings.neo4j_uri,
         auth=(settings.neo4j_user, settings.neo4j_password.get_secret_value()),
         notifications_disabled_classifications=[NotificationDisabledClassification.DEPRECATION],
+        connection_timeout=settings.connect_timeout_seconds,
+        connection_acquisition_timeout=settings.connect_timeout_seconds * 2,
+        max_transaction_retry_time=settings.query_timeout_seconds,
     )
 
 

@@ -1,0 +1,40 @@
+# Scan findings
+
+Results of the local scans run on 2026-12-06 with the same settings CI uses. Trivy 0.76.2 with `--ignore-unfixed --severity HIGH,CRITICAL` (only findings that have a fixed version upstream), pip-audit 2.10.1 and gitleaks 8.30.1. CI writes fresh results on every run (job summaries, SBOM artifacts, the Security tab), so treat this page as a snapshot.
+
+## Summary
+
+| Target | Result | How it is handled |
+| --- | --- | --- |
+| Python dependencies (`uv.lock`, pip-audit) | No known vulnerabilities | Gate in CI |
+| Secrets (gitleaks, full git history, staged and unstaged changes) | No leaks | Gate in CI and in pre-commit |
+| API image `parity-lab/api:local` | 0 HIGH, 0 CRITICAL | Gate in CI (fails on any fixable HIGH or CRITICAL) |
+| Floci Gremlin image `parity-lab/neptune-gremlin:3.8.1` (built here) | OS: 0. Java libraries: 41 HIGH, 1 CRITICAL | Accepted, see below |
+| `neo4j:2026.10.2-community-trixie` (pinned) | OS: 7 HIGH. Java libraries: 4 HIGH | Report only |
+| `tinkerpop/gremlin-server:3.8.1` (pinned) | OS: 61 HIGH, 3 CRITICAL. Java libraries: 41 HIGH, 1 CRITICAL | Report only |
+| `quay.io/keycloak/keycloak:26.8.2` (pinned) | OS: 3 HIGH. Java libraries: 1 HIGH | Report only |
+| `floci/floci:2.6.0` (pinned) | 0 | Report only |
+
+## What was fixed
+
+- **API image: 7 HIGH to 0.** The first build had fixable HIGH findings in Debian's OpenSSL and zstd packages from the slim base image. The runtime stage now runs `apt-get -y upgrade` on top of the digest-pinned base, and the build is gated on Trivy.
+- **Floci Gremlin image: OS findings to 0.** The image Floci starts for each Neptune cluster now runs `apk upgrade` on top of Gremlin Server 3.8.1, which removed every Alpine finding (106 HIGH findings before, 42 after, all in bundled Java libraries).
+- **gitleaks noise.** A plain directory scan flagged only the gitignored `.env` with local generated passwords. `make secrets-scan` now scans git history plus staged and unstaged changes, which is what can leak.
+
+## What is accepted, and why
+
+- **Gremlin Server 3.8.1 Java libraries** (Netty 4.1.125, including a CRITICAL SNI routing issue fixed in 4.1.137; Jackson; Commons BeanUtils). The lab pins 3.8.1 because it is the TinkerPop line Neptune 1.5 supports ([ADR 0003](../adr/0003-gremlin-server-as-local-stand-in.md)). Moving to a newer line would change what is being compared. The server listens on 127.0.0.1 only, runs synthetic data, and is not part of the API image. Dependabot proposes newer digests; a TinkerPop patch release on the 3.8 line will be taken when the comparison still holds.
+- **Neo4j 2026.10.2** (Debian OpenSSL and zstd; Jackson core and databind). A rebuilt image under the same tag showed the same findings, so the digest pin was kept. Dependabot will raise the next Neo4j release.
+- **Keycloak 26.8.2** (Red Hat OpenSSL packages; Guava). Development realm only, on 127.0.0.1.
+
+These images are third-party, used only for the local lab, and never shipped. The CI job `Image scan (<name>)` in the Security workflow writes their current findings to the job summary on every run, so a change upstream shows up without anyone running a scan by hand.
+
+## How to reproduce
+
+```bash
+make audit-deps      # pip-audit on the hashed export of uv.lock
+make secrets-scan    # gitleaks: history, staged, unstaged
+make image && make scan-images   # Trivy on the pinned images and the API image
+trivy image --ignore-unfixed --severity HIGH,CRITICAL parity-lab/neptune-gremlin:3.8.1
+make sbom            # CycloneDX SBOM at var/sbom.cdx.json
+```

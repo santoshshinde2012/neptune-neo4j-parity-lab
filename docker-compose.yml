@@ -118,5 +118,45 @@ services:
         max-size: 10m
         max-file: "3"
 
+  api:
+    # Profile "api": the HTTP API as a container (make api-up). Starts only after its dependencies are healthy.
+    <<: *hardening
+    profiles: ["api"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: parity-lab/api:local
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      PARITY_NEO4J_URI: bolt://neo4j:7687
+      PARITY_NEO4J_PASSWORD: ${PARITY_NEO4J_PASSWORD:?run make env first}
+      PARITY_GREMLIN_URL: ws://gremlin:8182/gremlin
+      # Tokens are issued for the address users sign in through; signing keys are fetched over the compose network.
+      PARITY_KEYCLOAK_URL: http://127.0.0.1:${KEYCLOAK_PORT:-28080}
+      PARITY_KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      PARITY_LOG_LEVEL: ${PARITY_LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:${API_PORT:-28090}:8090"
+    volumes:
+      - api-var:/app/var
+    mem_limit: 512m
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      gremlin:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/readyz', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 5s
+
 volumes:
   neo4j-data:
+  api-var:

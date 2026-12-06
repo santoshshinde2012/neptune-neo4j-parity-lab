@@ -1,3 +1,0 @@
-$ make seed PROFILE=neptune-local
-uv run parity seed
-{"seeded": ["neo4j", "gremlin", "neptune-local"], "documents_visible_to_all_groups": {"neo4j": 6, "gremlin": 6, "neptune-local": 6}, "facts": 13, "passages": 12}

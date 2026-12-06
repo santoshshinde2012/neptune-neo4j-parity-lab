@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
+import aiohttp
 from gremlin_python.driver.driver_remote_connection import DriverRemoteConnection
 from gremlin_python.process.anonymous_traversal import traversal
 from gremlin_python.process.graph_traversal import __
@@ -15,8 +17,11 @@ from parity_lab.backends.registry import BackendContext, BackendSpec
 from parity_lab.model import Row, Seed
 from parity_lab.ports import BackendError, QueryNotAvailable
 from parity_lab.questions import Question
+from parity_lab.resilience import retry_call
 
 HeaderProvider = Callable[[], dict[str, str]]
+# Network-level failures worth a retry on idempotent work. Server-side query errors are not retried.
+TRANSIENT: tuple[type[BaseException], ...] = (OSError, aiohttp.ClientError)
 
 
 class GremlinAdapter:
@@ -31,6 +36,8 @@ class GremlinAdapter:
         name: str = "gremlin",
         forms: Mapping[str, GremlinQuery] = GREMLIN_FORMS,
         headers: HeaderProvider | None = None,
+        retry_attempts: int = 3,
+        retry_base_delay: float = 0.2,
     ) -> None:
         self.name = name
         self._url = url
@@ -39,18 +46,54 @@ class GremlinAdapter:
         self._forms = forms
         self._headers = headers
         self._connection: Any = None
+        self._attempts = retry_attempts
+        self._base_delay = retry_base_delay
+
+    def _connect(self) -> Any:
+        headers = self._headers() if self._headers else None
+        url = self._url() if callable(self._url) else self._url
+        return DriverRemoteConnection(url, "g", headers=headers)
 
     def _g(self) -> Any:
         if self._connection is None:
             try:
-                headers = self._headers() if self._headers else None
-                url = self._url() if callable(self._url) else self._url
-                self._connection = DriverRemoteConnection(url, "g", headers=headers)
+                self._connection = retry_call(
+                    self._connect,
+                    attempts=self._attempts,
+                    base_delay=self._base_delay,
+                    retry_on=TRANSIENT,
+                    what=f"{self.name} connect",
+                )
             except BackendError:
                 raise
             except Exception as exc:
                 raise BackendError(f"{self.name} is not reachable") from exc
         return traversal().with_(self._connection).with_("evaluationTimeout", self._timeout_ms)
+
+    def _reset(self) -> None:
+        with contextlib.suppress(Exception):  # best effort before a reconnect
+            self.close()
+
+    def _read(self, fn: Callable[[Any], Any]) -> Any:
+        """Run an idempotent read, reconnecting and retrying on network-level failures only."""
+
+        def attempt() -> Any:
+            try:
+                return fn(self._g())
+            except TRANSIENT:
+                self._reset()
+                raise
+
+        try:
+            return retry_call(
+                attempt,
+                attempts=self._attempts,
+                base_delay=self._base_delay,
+                retry_on=TRANSIENT,
+                what=f"{self.name} read",
+            )
+        except TRANSIENT as exc:
+            raise BackendError(f"{self.name} is not reachable") from exc
 
     def supports(self, question: Question) -> bool:
         return question.id in self._forms
@@ -105,15 +148,10 @@ class GremlinAdapter:
         if not groups:
             return set()
         try:
-            ids = (
-                self._g()
-                .V()
-                .has_label("Group")
-                .has("name", P.within(list(groups)))
-                .out("CAN_READ")
-                .id_()
-                .dedup()
-                .to_list()
+            ids = self._read(
+                lambda g: (
+                    g.V().has_label("Group").has("name", P.within(list(groups))).out("CAN_READ").id_().dedup().to_list()
+                )
             )
         except BackendError:
             raise
@@ -126,7 +164,8 @@ class GremlinAdapter:
         if form is None:
             raise QueryNotAvailable(f"{question.id} has no Gremlin form")
         try:
-            return form(self._g(), dict(params))
+            rows: list[Row] = self._read(lambda g: form(g, dict(params)))
+            return rows
         except BackendError:
             raise
         except Exception as exc:
@@ -144,7 +183,13 @@ class GremlinAdapter:
 def _gremlin_server(ctx: BackendContext) -> GremlinAdapter:
     s = ctx.settings
     version = f"Apache TinkerPop Gremlin Server {s.gremlin_server_version} (TinkerGraph)"
-    return GremlinAdapter(s.gremlin_url, s.query_timeout_seconds, version)
+    return GremlinAdapter(
+        s.gremlin_url,
+        s.query_timeout_seconds,
+        version,
+        retry_attempts=s.retry_attempts,
+        retry_base_delay=s.retry_base_delay_seconds,
+    )
 
 
 SPEC = BackendSpec(

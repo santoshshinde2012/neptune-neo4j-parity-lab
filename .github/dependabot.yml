@@ -1,0 +1,31 @@
+# Weekly update PRs for everything this repo pins. Minor and patch updates are grouped to keep the noise down.
+version: 2
+updates:
+  # Python: Dependabot's uv support reads pyproject.toml and updates uv.lock (the pip ecosystem for uv projects).
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      python-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  # Dockerfiles: the API image and the Gremlin image Floci starts per cluster.
+  - package-ecosystem: docker
+    directories: [/, /deploy/floci]
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: terraform
+    directory: /infra/terraform
+    schedule:
+      interval: monthly

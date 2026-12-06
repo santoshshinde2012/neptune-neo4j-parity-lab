@@ -8,6 +8,8 @@ import sys
 from datetime import UTC, datetime
 from typing import Any
 
+from parity_lab.context import RequestIdFilter
+
 _REDACTED_KEYS = frozenset({"token", "access_token", "password", "authorization", "secret"})
 _STANDARD_KEYS = frozenset(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {"message", "asctime"}
 
@@ -32,8 +34,9 @@ class JsonFormatter(logging.Formatter):
 def configure_logging(level: str = "INFO") -> None:
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(JsonFormatter())
+    handler.addFilter(RequestIdFilter())
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level.upper())
-    for noisy in ("neo4j", "gremlinpython", "aiohttp", "httpx", "httpcore", "asyncio"):
+    for noisy in ("neo4j", "gremlinpython", "aiohttp", "httpx", "httpcore", "asyncio", "uvicorn.access"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

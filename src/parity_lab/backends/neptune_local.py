@@ -166,6 +166,8 @@ def build_adapter(settings: Settings, control_plane: FlociNeptune | None = None)
         version,
         name="neptune-local",
         headers=headers,
+        retry_attempts=settings.retry_attempts,
+        retry_base_delay=settings.retry_base_delay_seconds,
     )
 
 

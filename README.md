@@ -16,7 +16,9 @@ Everything runs on your laptop with Docker. All data is synthetic.
 - **Deny-by-default authorization in the app layer.** Keycloak issues tokens with group claims. The app checks the signature, issuer, audience and expiry, works out the readable documents from the graph's own `Group -CAN_READ-> Document` edges, passes them into every query and filters every hop, then drops any answer whose citation points at a document the caller cannot read. Refusals all look the same.
 - **Audit, logs and metrics.** A hash-chained JSONL audit log (IDs only, never text or tokens), JSON logs with secret redaction, and Prometheus metrics.
 - **A parity report.** `results/parity-report.md` and `.json` compare every question, for every demo user, on every backend that can run it.
-- **Tests and CI.** Unit tests need no Docker. Integration tests run the real stack in GitHub Actions.
+- **A hardened HTTP API.** `/livez` and `/readyz`, one JSON error shape, request IDs in every log line, per-user rate limiting, timeouts and retries, graceful shutdown, and a non-root, read-only container image ([ADR 0012](docs/adr/0012-api-runtime-hardening.md)).
+- **Tests and CI.** Unit tests need no Docker. `make e2e` runs the whole flow on the real stack, for both profiles, locally and in GitHub Actions, with coverage gates.
+- **Supply-chain checks.** gitleaks, pip-audit, dependency review, CodeQL, Trivy, CycloneDX SBOMs, OpenSSF Scorecard and Dependabot; every action pinned by SHA and every image by digest ([ADR 0011](docs/adr/0011-supply-chain-and-ci-gates.md), [scan findings](docs/security/scan-findings.md)).
 - **Decision records** in [`docs/adr`](docs/adr) and a disabled **Terraform stub** for a later real-AWS check in [`infra/terraform`](infra/terraform).
 
 ## Quick start
@@ -27,10 +29,22 @@ You need Docker (with Compose v2), [uv](https://docs.astral.sh/uv/), GNU Make an
 git clone https://github.com/santoshshinde2012/neptune-neo4j-parity-lab.git
 cd neptune-neo4j-parity-lab
 uv sync
-make up      # creates .env with random local passwords, starts the stack, waits until healthy
-make seed    # loads the synthetic graph into Neo4j and Gremlin Server
-make test    # unit and integration tests
-make report  # writes results/parity-report.md and results/parity-report.json
+make env           # writes .env with random local passwords (once; gitignored)
+make up            # starts Neo4j, Gremlin Server and Keycloak, waits until healthy
+make seed          # loads the synthetic graph into every enabled backend
+make test          # unit and integration tests, with a coverage gate
+make report        # writes results/parity-report.md and results/parity-report.json
+make pivot         # retrieval-pivot leak probe: raw leaks vs. after the access layer
+make audit-verify  # checks the audit log hash chain
+make serve         # HTTP API on 127.0.0.1:8090; in a second terminal: make api-smoke
+make down          # stops everything (keeps the Neo4j volume; make reset deletes it)
+```
+
+Or run the whole flow in one go, on a fresh stack, and stop it at the end:
+
+```bash
+make e2e                       # default stack
+make e2e PROFILE=neptune-local # adds the Floci Neptune emulator
 ```
 
 ### Local Neptune emulation (optional)
@@ -40,12 +54,24 @@ make up PROFILE=neptune-local      # also builds the Gremlin image, starts Floci
 make seed PROFILE=neptune-local
 make test PROFILE=neptune-local    # adds the neptune-local contract and integration tests
 make report PROFILE=neptune-local  # writes results/parity-report-neptune-local.{md,json}
+make pivot PROFILE=neptune-local   # the pivot probe on four backends
 make down                          # deletes the cluster and stops everything
 ```
 
 Floci needs the Docker socket and uses host ports 8182 to 8184 plus 24566. What it emulates, what it does not, and how it compares with LocalStack and graph-notebook: [docs/local-neptune-options.md](docs/local-neptune-options.md).
 
-Other targets: `make check` (checker only, no Docker), `make pivot` (retrieval-pivot leak probe), `make unit`, `make lint`, `make audit-verify`, `make serve`, `make down`, `make reset`. Run `make help` for the list.
+### The API as a container
+
+```bash
+make api-up                                          # builds the image, starts the stack and the API once its dependencies are healthy
+make seed
+make api-smoke API_URL=http://127.0.0.1:28090        # allowed user, user with no groups, no token
+make api-down
+```
+
+The image runs as user 10001 on a read-only file system, and its health check calls `/livez`. Compose marks the service healthy only when `/readyz` passes.
+
+Other targets: `make check` (checker only, no Docker), `make unit`, `make lint`, `make config` (settings, secrets masked), `make audit-deps`, `make secrets-scan`, `make scan-images`, `make sbom`, `make pre-commit`, `make reset`. Run `make help` for the list. If something goes wrong, see the [runbook](docs/runbook.md).
 
 Ask one question as a demo user:
 
@@ -54,9 +80,11 @@ uv run parity ask --user carol --question Q04 --backend gremlin
 uv run parity ask --user alice --question Q14 --backend neo4j-opencypher --param field=region
 ```
 
-The local ports (all bound to 127.0.0.1) are Neo4j 27474 and 27687, Gremlin Server 28182 and Keycloak 28080. Change them in `.env`.
+The local ports (all bound to 127.0.0.1) are Neo4j 27474 and 27687, Gremlin Server 28182, Keycloak 28080, and the API on 8090 (host) or 28090 (container). Change them in `.env`.
 
 ## Architecture
+
+The API runs on the host (`make serve`) or as a container in the compose `api` profile (`make api-up`). Both use the same composition root.
 
 ```mermaid
 flowchart LR
@@ -64,8 +92,11 @@ flowchart LR
   KC -->|RS256 access token with groups| ENTRY
   subgraph ENTRY[Entry points]
     CLI[parity CLI] --> BOOT[bootstrap: composition root]
-    API[FastAPI] --> BOOT
+    API[FastAPI: /ask, /livez, /readyz, /metrics] --> BOOT
   end
+  API -. readyz probes .-> REG
+  API -. JWKS .-> KC
+  MW[Request ID, error envelope, rate limit] --> API
   subgraph CORE[Core, depends only on ports]
     S[AskService] --> AZ[DocumentAuthorizer]
     S --> OBS[[AskObserver port]]
@@ -112,7 +143,7 @@ The demo realm has seven made-up users: alice (procurement), bob (risk), carol (
 
 ## Results
 
-The proof of concept was run end to end on a Mac on 2026-12-05, once with the default stack and once with `PROFILE=neptune-local`. Full write-up, method and phase-2 plan: [docs/results.md](docs/results.md).
+The proof of concept was run end to end on a Mac on 2026-12-06 with `make e2e`, once with the default stack and once with `PROFILE=neptune-local`. Full write-up, method and phase-2 plan: [docs/results.md](docs/results.md).
 
 | Measure | Default profile | `PROFILE=neptune-local` |
 | --- | ---: | ---: |
@@ -120,7 +151,8 @@ The proof of concept was run end to end on a Mac on 2026-12-05, once with the de
 | Cases that matched the Neo4j baseline | 161 of 161 | 280 of 280 |
 | By backend | `gremlin` 119/119, `neo4j-opencypher` 42/42 | `gremlin` 119/119, `neptune-local` 119/119, `neo4j-opencypher` 42/42 |
 | Refusal cases compared | 42 | 78 |
-| Tests | 125 unit; 181 passed, 15 skipped in total | 125 unit; 196 passed in total |
+| Tests | 151 unit; 207 passed, 15 skipped in total | 151 unit; 222 passed in total |
+| Coverage (`make test`, gate 88%) | 89.41% | 89.54% |
 | Retrieval pivot: raw rows citing a denied document | 24 | 32 |
 | Retrieval pivot: denied citations after the access layer | 0 | 0 |
 | Audit chain | intact | intact |
@@ -129,23 +161,32 @@ See [`results/parity-report.md`](results/parity-report.md) and [`results/parity-
 
 **Parity report and the retrieval-pivot probe** (default profile):
 
-![make seed and make report output](docs/images/terminal-parity-report.png)
+![make seed and make report output](docs/images/terminal-parity-report.gif)
 
-![make pivot output: raw leaks found, none left after the access layer](docs/images/terminal-pivot-probe.png)
+![make pivot output: raw leaks found, none left after the access layer](docs/images/terminal-pivot-probe.gif)
 
-**Allowed vs denied user on the HTTP API.** alice gets cited answers, gina (no groups) is refused, and a call with no token gets HTTP 401:
+**Allowed vs denied user on the HTTP API.** `make api-smoke` checks `/readyz`, then alice gets cited answers, gina (no groups) is refused, and a call with no token gets HTTP 401:
 
-![POST /ask as alice, as gina and with no token](docs/images/api-ask-allowed-vs-denied.png)
+![make api-smoke: alice answered, gina refused, no token 401](docs/images/api-ask-allowed-vs-denied.gif)
 
-**The seeded graph in Neo4j Browser:**
+**The retrieval pivot in Neo4j Browser.** Passage D-001-P1 mentions Sensor-Y and Orion Ltd; the hops out of them reach supply, rating and part facts, and each fact carries the document that supports it. A fact backed by a document the caller cannot read must be dropped, even though the caller may read the passage:
 
-![Neo4j Browser showing the seeded graph](docs/images/neo4j-browser-graph.png)
+![Neo4j Browser showing the pivot paths out of passage D-001-P1](docs/images/neo4j-browser-pivot-path.png)
 
 **Local Neptune emulation (Floci) run:**
 
-![make up, seed, test, report and audit-verify with PROFILE=neptune-local](docs/images/neptune-local-floci-run.png)
+![make up, seed, test, report and pivot with PROFILE=neptune-local](docs/images/neptune-local-floci-run.gif)
 
-More snapshots (test run, audit check, metrics, the pivot paths in Neo4j Browser) are listed in [docs/results.md](docs/results.md#snapshots). The Neo4j Browser pictures are real browser screenshots. The terminal pictures are renderings of the real captured command output, which is kept in [`docs/captures/`](docs/captures/).
+More snapshots (test run, audit check, metrics, the whole seeded graph) are listed in [docs/results.md](docs/results.md#snapshots). The terminal pictures are real terminal recordings made with [VHS](https://github.com/charmbracelet/vhs): each tape in [`docs/tapes/`](docs/tapes/) types and runs the real commands against the running stack, and you can re-record them with `vhs docs/tapes/<name>.tape`. The Neo4j Browser pictures are real browser screenshots taken with headless Chromium ([`scripts/snapshots/neo4j-browser.js`](scripts/snapshots/neo4j-browser.js)). No tokens or passwords appear in them.
+
+## Docs
+
+- [Results](docs/results.md): numbers, method, snapshots and the phase-2 plan
+- [Threat model](docs/threat-model.md): STRIDE for the access layer and the retrieval pivot
+- [Runbook](docs/runbook.md): health endpoints and troubleshooting
+- [Best-practices audit](docs/best-practices-audit.md): what was checked, fixed and deferred
+- [Scan findings](docs/security/scan-findings.md): Trivy, pip-audit and gitleaks results
+- [Local Neptune options](docs/local-neptune-options.md) and the [decision records](docs/adr)
 
 ## Design: SOLID in practice
 

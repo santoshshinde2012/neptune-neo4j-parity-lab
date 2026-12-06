@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-05T18:10:17+00:00",
+    "generated_at": "2026-12-06T14:35:16+00:00",
     "lab_version": "0.1.0",
     "target_neptune_engine": "1.5.0.1",
     "principals": "keycloak",

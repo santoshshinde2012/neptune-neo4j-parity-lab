@@ -19,17 +19,22 @@ def password_grant(settings: Settings, username: str, password: str | None = Non
     secret = password if password is not None else settings.demo_password.get_secret_value()
     if not secret:
         raise SignInError("PARITY_DEMO_PASSWORD is not set; run make env")
-    response = httpx.post(
-        settings.token_url,
-        data={
-            "grant_type": "password",
-            "client_id": settings.keycloak_client_id,
-            "username": username,
-            "password": secret,
-            "scope": "openid",
-        },
-        timeout=10,
-    )
+    # Retries cover connection failures only (httpx transport retries); a rejected sign-in is never retried.
+    transport = httpx.HTTPTransport(retries=settings.retry_attempts - 1)
+    try:
+        with httpx.Client(transport=transport, timeout=settings.connect_timeout_seconds * 2) as client:
+            response = client.post(
+                settings.token_url,
+                data={
+                    "grant_type": "password",
+                    "client_id": settings.keycloak_client_id,
+                    "username": username,
+                    "password": secret,
+                    "scope": "openid",
+                },
+            )
+    except httpx.HTTPError as exc:
+        raise SignInError(f"keycloak is not reachable ({type(exc).__name__})") from exc
     if response.status_code != 200:
         raise SignInError(f"sign-in failed for {username} (HTTP {response.status_code})")
     token = response.json().get("access_token")
