@@ -14,7 +14,7 @@ On 2026-12-06 the repository was checked against a list of common practices for 
 | SBOM | none | CycloneDX SBOMs of the repo (`anchore/sbom-action`) and of the API image, uploaded as artifacts; `make sbom` locally | Fixed |
 | Actions pinned, least privilege | tags, default token rights | every action pinned by SHA; `permissions: contents: read` by default; `persist-credentials: false` | Fixed |
 | SECURITY.md | short | private reporting, scope, response time, practices, links to the threat model and findings | Fixed |
-| OpenSSF Scorecard | none | `scorecard.yml` on main and weekly, results published | Fixed (score shows after the first run on main) |
+| OpenSSF Scorecard | none | `scorecard.yml` on main and weekly, results published; badge in the README | Fixed |
 | Dependency review on PRs | none | `actions/dependency-review-action`, fails on high severity | Fixed |
 
 ## Code quality
@@ -50,7 +50,8 @@ On 2026-12-06 the repository was checked against a list of common practices for 
 | CODEOWNERS | none | `.github/CODEOWNERS` | Fixed |
 | Issue and PR templates | none | bug and feature forms, private security link, PR checklist | Fixed |
 | CHANGELOG | none | Keep a Changelog format, `0.1.0` | Fixed |
-| Tag and release | none | `v0.1.0` tag and a GitHub release with notes from the changelog | Fixed |
+| Tag and release | none | `v0.1.0` and `v0.1.1` tags, with GitHub releases from the changelog | Fixed |
+| Branch protection on `main` | none | Required status checks (the CI, Security and CodeQL jobs that run on pull requests), branches must be up to date, linear history, no force pushes, no deletion. Approving reviews are not required, and the rules are not enforced for administrators (one-maintainer repo; Scorecard CodeReview stays open by design) | Fixed |
 | FUNDING.yml and Buy Me a Coffee | yes | unchanged | Already in place |
 | LICENSE | MIT | unchanged | Already in place |
 | README quick start works verbatim | mostly | checked on a fresh clone for both profiles; `make e2e` runs the same steps | Fixed |
@@ -68,8 +69,8 @@ On 2026-12-06 the repository was checked against a list of common practices for 
 ## Deferred, with reasons
 
 - **OpenTelemetry tracing.** See above and ADR 0012.
-- **Upstream image CVEs.** The Neo4j, Gremlin Server and Keycloak images carry HIGH findings in bundled libraries. Changing them would change what the lab compares (Gremlin Server 3.8.1 matches Neptune 1.5). Reported in CI and listed in [security/scan-findings.md](security/scan-findings.md); Dependabot proposes newer digests.
+- **Upstream image CVEs.** The Neo4j, Gremlin Server and Keycloak images still carry HIGH findings in bundled libraries. On 2026-12-06 the latest official digests were checked on each version line: Neo4j 2026.10.2-community-trixie, Keycloak 26.8.2 (the 26.8.2-3 rebuild shares the same digest) and Gremlin Server 3.8.1 already match what the repo pins. Gremlin Server stays on 3.8.1 because that is the TinkerPop line of Neptune 1.5. Reported in CI and listed in [security/scan-findings.md](security/scan-findings.md).
 - **Real AWS (phase 2).** Needs the owner's go-ahead and a budget; see [results.md](results.md#phase-2-plan).
 - **LocalStack.** Its Neptune emulation needs a paid plan, so Floci is used instead ([ADR 0008](adr/0008-floci-for-local-neptune.md)).
 - **Signed container images and releases (cosign, SLSA provenance).** The API image is built in CI for scanning and smoke tests only; it is not published, so there is nothing to sign yet.
-- **Branch protection settings.** These live in the repository settings, not in code. Recommended: require the CI, Security and CodeQL checks before merge.
+- **Required approving reviews.** Not turned on. This is a one-maintainer repository, and requiring a review would block the owner's own merges. The OpenSSF Scorecard CodeReview check stays open by design.

@@ -1,6 +1,7 @@
 # Neptune vs Neo4j parity lab
 
 [![CI](https://github.com/santoshshinde2012/neptune-neo4j-parity-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/santoshshinde2012/neptune-neo4j-parity-lab/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/santoshshinde2012/neptune-neo4j-parity-lab/badge)](https://scorecard.dev/viewer/?uri=github.com/santoshshinde2012/neptune-neo4j-parity-lab)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A small, local lab that answers one question before any cloud spend: **if a graph app runs on Neo4j today, which of its queries would carry over to Amazon Neptune Database, which need a rewrite, and which are blocked?**

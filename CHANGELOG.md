@@ -4,6 +4,18 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-06
+
+### Added
+
+- Branch protection on `main`: the CI, Security and CodeQL checks that run on pull requests must pass, the branch must be up to date, history must stay linear, and force pushes and deletion are blocked. Approving reviews are not required, and the rules are not enforced for administrators, because this is a one-maintainer repository (the Scorecard code-review check stays open by design).
+- OpenSSF Scorecard badge in the README, next to the existing CI badge.
+
+### Changed
+
+- Dependabot uv bump to 0.13.13, and a rebuilt Neo4j 2026.10.2-community-trixie digest. Gremlin Server stays on 3.8.1, gremlinpython stays in lockstep, and Python stays on 3.12.
+- Rechecked official image digests for Neo4j 2026.10.2, Keycloak 26.8.2 (including the 26.8.2-3 rebuild) and Gremlin Server 3.8.1: all three already match the latest published digest on their version line. Trivy counts are recorded in `docs/security/scan-findings.md`.
+
 ### Fixed
 
 - `make e2e` now starts with `make reset`, so a Neo4j volume left by another clone (with another generated password) can no longer fail the health check.
@@ -27,5 +39,6 @@ First tagged release: the complete phase-1 proof of concept, run locally end to 
 - Fail-fast settings validation with masked output.
 - Docs: results, threat model, runbook, scan findings, ADRs 0001 to 0012, real terminal recordings (VHS) and Neo4j Browser screenshots.
 
-[Unreleased]: https://github.com/santoshshinde2012/neptune-neo4j-parity-lab/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/santoshshinde2012/neptune-neo4j-parity-lab/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/santoshshinde2012/neptune-neo4j-parity-lab/releases/tag/v0.1.1
 [0.1.0]: https://github.com/santoshshinde2012/neptune-neo4j-parity-lab/releases/tag/v0.1.0
