@@ -46,7 +46,7 @@ services:
 
   gremlin:
     <<: *hardening
-    image: tinkerpop/gremlin-server:3.8.1@sha256:d7b23b4b6773a521cb70cf82c68584a6c68e35019c1357ab4c9371c4e843d651
+    image: tinkerpop/gremlin-server:3.8.3@sha256:da9c630bd8c524d8e97c974b3701072ed19a98676d6c70d00b0486d1737e2df1
     volumes:
       # String IDs, like Neptune, instead of TinkerGraph's default numeric IDs
       - ./deploy/gremlin/tinkergraph-empty.properties:/opt/gremlin-server/conf/tinkergraph-empty.properties:ro
