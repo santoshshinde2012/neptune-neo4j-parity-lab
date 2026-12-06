@@ -10,7 +10,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "boto3>=1.40",
     "fastapi>=0.115",
-    "gremlinpython==3.8.1",
+    "gremlinpython==3.8.3",
     "httpx>=0.28",
     "neo4j>=5.28,<7",
     "prometheus-client>=0.21",
