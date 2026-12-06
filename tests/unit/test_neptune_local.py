@@ -72,7 +72,8 @@ def test_delete_when_nothing_exists(cfg: Settings) -> None:
     client, stub = stubbed()
     stub.add_client_error("describe_db_clusters", service_error_code="DBClusterNotFoundFault", http_status_code=404)
     with stub:
-        assert FlociNeptune(cfg, client).delete() is False
+        deleted = FlociNeptune(cfg, client).delete()
+    assert deleted is False
 
 
 def test_sigv4_signer_signs_the_http_form_of_the_url() -> None:
