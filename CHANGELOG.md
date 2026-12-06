@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- CodeQL findings from the first scan on main: the 503 log line no longer includes caller text (`py/log-injection`), and one test no longer calls the code under test inside an `assert`.
+
 ## [0.1.0] - 2026-12-06
 
 First tagged release: the complete phase-1 proof of concept, run locally end to end.

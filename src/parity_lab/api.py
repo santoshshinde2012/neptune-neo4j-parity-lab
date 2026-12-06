@@ -214,7 +214,8 @@ def create_app(
         except (InvalidParams, QueryNotAvailable) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from None
         except BackendError:
-            log.warning("backend unavailable", extra={"backend": body.backend})
+            known = deps(request).service.backends
+            log.warning("backend unavailable", extra={"backend": body.backend if body.backend in known else "unknown"})
             raise HTTPException(status_code=503, detail="graph backend unavailable") from None
 
     return app
