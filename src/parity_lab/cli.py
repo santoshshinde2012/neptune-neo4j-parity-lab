@@ -8,6 +8,8 @@ import sys
 from collections.abc import Sequence
 from typing import Any
 
+from pydantic import ValidationError
+
 from parity_lab.audit import AuditLog
 from parity_lab.auth import Principal
 from parity_lab.backends.registry import BackendRegistry, UnknownBackendName
@@ -168,10 +170,59 @@ def cmd_serve(settings: Settings, _: argparse.Namespace) -> int:
 
     from parity_lab.api import create_app
 
+    # uvicorn handles SIGINT and SIGTERM: it stops accepting connections, waits up to the graceful timeout for
+    # in-flight requests, then runs the app's shutdown, which closes every backend.
     uvicorn.run(
-        create_app(lambda: _container(settings)), host=settings.api_host, port=settings.api_port, log_config=None
+        create_app(lambda: _container(settings)),
+        host=settings.api_host,
+        port=settings.api_port,
+        log_config=None,
+        timeout_graceful_shutdown=10,
     )
     return 0
+
+
+def cmd_config(settings: Settings, _: argparse.Namespace) -> int:
+    print(json.dumps(settings.masked(), indent=2, default=str))
+    return 0
+
+
+def cmd_api_smoke(settings: Settings, args: argparse.Namespace) -> int:
+    """Call a running API as an allowed user, a user with no groups and with no token, and check the outcomes."""
+    import httpx
+
+    base = args.url.rstrip("/")
+    failures: list[str] = []
+
+    def show(title: str, response: httpx.Response) -> dict[str, Any]:
+        body: dict[str, Any] = response.json()
+        print(f"\n## {title}: HTTP {response.status_code}, X-Request-ID {response.headers.get('x-request-id', '-')}")
+        if "answers" in body:
+            print(f"status: {body['status']}" + (f" ({body['message']})" if body["message"] else ""))
+            for a in body["answers"]:
+                print(f"  {a['answer']}  <- {', '.join(a['citations'])}")
+        else:
+            print(json.dumps(body))
+        return body
+
+    with httpx.Client(timeout=settings.query_timeout_seconds) as client:
+        ready = client.get(f"{base}/readyz")
+        show("GET /readyz", ready)
+        if ready.status_code != 200:
+            failures.append("readyz is not ready")
+        payload = {"question_id": args.question, "backend": args.backend}
+        for user, expected in ((args.allowed, "answered"), (args.denied, "refused")):
+            token = password_grant(settings, user)
+            r = client.post(f"{base}/ask", json=payload, headers={"Authorization": f"Bearer {token}"})
+            body = show(f"POST /ask {args.question} on {args.backend} as {user} (token not shown)", r)
+            if r.status_code != 200 or body.get("status") != expected:
+                failures.append(f"{user}: expected {expected}")
+        r = client.post(f"{base}/ask", json=payload)
+        show("POST /ask with no token", r)
+        if r.status_code != 401:
+            failures.append("no token: expected 401")
+    print("\nsmoke: " + ("PASS" if not failures else "FAIL: " + "; ".join(failures)))
+    return 0 if not failures else 1
 
 
 def cmd_neptune_local(settings: Settings, args: argparse.Namespace) -> int:
@@ -233,6 +284,14 @@ def build_parser() -> argparse.ArgumentParser:
     pivot.set_defaults(func=cmd_pivot)
     sub.add_parser("audit-verify", help="check the audit log hash chain").set_defaults(func=cmd_audit_verify)
     sub.add_parser("serve", help="serve the HTTP API on 127.0.0.1").set_defaults(func=cmd_serve)
+    sub.add_parser("config", help="print the effective settings, secrets masked").set_defaults(func=cmd_config)
+    smoke = sub.add_parser("api-smoke", help="check a running API: allowed user, user with no groups, no token")
+    smoke.add_argument("--url", default="http://127.0.0.1:8090")
+    smoke.add_argument("--question", default="Q18")
+    smoke.add_argument("--backend", default="neo4j")
+    smoke.add_argument("--allowed", default="alice")
+    smoke.add_argument("--denied", default="gina")
+    smoke.set_defaults(func=cmd_api_smoke)
     nl = sub.add_parser("neptune-local", help="manage the Floci Neptune cluster (make up PROFILE=neptune-local)")
     nl.add_argument("action", choices=["up", "down", "status"])
     nl.set_defaults(func=cmd_neptune_local)
@@ -241,9 +300,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    settings = Settings()
-    if args.backends:
-        settings = settings.model_copy(update={"backends": args.backends})
+    try:
+        settings = Settings(backends=args.backends) if args.backends else Settings()
+    except ValidationError as exc:
+        # Only the field names and messages: input values are never echoed, so a secret cannot leak here.
+        print("error: invalid settings (environment or .env):", file=sys.stderr)
+        for err in exc.errors():
+            field = ".".join(str(p) for p in err["loc"]) or "settings"
+            print(f"  PARITY_{field.upper()}: {err['msg']}", file=sys.stderr)
+        return 2
     configure_logging(settings.log_level)
     try:
         code: int = args.func(settings, args)

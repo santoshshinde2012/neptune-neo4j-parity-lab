@@ -1,0 +1,10 @@
+# Default reviewers for everything in this repository.
+* @santoshshinde2012
+
+# Security-sensitive areas: access control, token checks, audit, CI and supply chain.
+/src/parity_lab/auth.py           @santoshshinde2012
+/src/parity_lab/authorization.py  @santoshshinde2012
+/src/parity_lab/audit.py          @santoshshinde2012
+/.github/                         @santoshshinde2012
+/Dockerfile                       @santoshshinde2012
+/docker-compose.yml               @santoshshinde2012

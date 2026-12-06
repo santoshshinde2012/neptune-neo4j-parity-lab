@@ -1,0 +1,18 @@
+name: Feature or question idea
+description: Suggest a new question, checker rule, backend or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What would this help you decide or check?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: For a checker rule, include the AWS page that documents the limit.
+    validations:
+      required: true

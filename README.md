@@ -27,10 +27,22 @@ You need Docker (with Compose v2), [uv](https://docs.astral.sh/uv/), GNU Make an
 git clone https://github.com/santoshshinde2012/neptune-neo4j-parity-lab.git
 cd neptune-neo4j-parity-lab
 uv sync
-make up      # creates .env with random local passwords, starts the stack, waits until healthy
-make seed    # loads the synthetic graph into Neo4j and Gremlin Server
-make test    # unit and integration tests
-make report  # writes results/parity-report.md and results/parity-report.json
+make env           # writes .env with random local passwords (once; gitignored)
+make up            # starts Neo4j, Gremlin Server and Keycloak, waits until healthy
+make seed          # loads the synthetic graph into every enabled backend
+make test          # unit and integration tests, with a coverage gate
+make report        # writes results/parity-report.md and results/parity-report.json
+make pivot         # retrieval-pivot leak probe: raw leaks vs. after the access layer
+make audit-verify  # checks the audit log hash chain
+make serve         # HTTP API on 127.0.0.1:8090; in a second terminal: make api-smoke
+make down          # stops everything (keeps the Neo4j volume; make reset deletes it)
+```
+
+Or run the whole flow in one go, on a fresh stack, and stop it at the end:
+
+```bash
+make e2e                       # default stack
+make e2e PROFILE=neptune-local # adds the Floci Neptune emulator
 ```
 
 ### Local Neptune emulation (optional)
@@ -40,6 +52,7 @@ make up PROFILE=neptune-local      # also builds the Gremlin image, starts Floci
 make seed PROFILE=neptune-local
 make test PROFILE=neptune-local    # adds the neptune-local contract and integration tests
 make report PROFILE=neptune-local  # writes results/parity-report-neptune-local.{md,json}
+make pivot PROFILE=neptune-local   # the pivot probe on four backends
 make down                          # deletes the cluster and stops everything
 ```
 

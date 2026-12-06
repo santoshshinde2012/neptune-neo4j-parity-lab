@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in the lab does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste tokens, passwords or the contents of your `.env` file.
+        For a security problem, use private vulnerability reporting instead (Security tab).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. make up
+        2. make seed
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: profile
+    attributes:
+      label: Profile
+      description: Default stack, or PROFILE=neptune-local?
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS and CPU, Docker version, `uv --version`, and the output of `uv run parity config` (secrets are masked).
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant output. Run `docker compose logs --tail=100 <service>` for container logs.
+      render: text

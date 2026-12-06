@@ -1,0 +1,20 @@
+# Keep the build context small and never send local secrets or state to the daemon.
+.env
+.env.*
+.git
+.github
+.venv
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.coverage
+var
+results
+docs
+infra
+tests
+deploy
+scripts
+*.md
+!README.md

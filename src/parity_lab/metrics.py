@@ -19,3 +19,6 @@ CITATIONS_BLOCKED = Counter(
 QUERY_SECONDS = Histogram(
     "parity_query_seconds", "Graph query time in seconds (local only)", ["backend"], registry=REGISTRY
 )
+HTTP_REQUESTS = Counter(
+    "parity_http_requests_total", "HTTP requests, by route and status code", ["route", "code"], registry=REGISTRY
+)

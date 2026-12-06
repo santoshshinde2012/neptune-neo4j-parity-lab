@@ -1,9 +1,0 @@
-$ TOKEN=$(uv run python get_demo_token.py gina)   # Keycloak sign-in for demo user gina; token not shown
-$ curl -s 127.0.0.1:8090/ask --oauth2-bearer "$TOKEN" --json '{"question_id":"Q18","backend":"neo4j"}' | jq "$FMT"   # FMT: one line per answer
-{
-  "question": "Q18",
-  "backend": "neo4j",
-  "status": "refused",
-  "message": "I could not find an answer in the documents you can open.",
-  "answers": []
-}
