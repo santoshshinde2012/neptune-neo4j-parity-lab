@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- `make e2e` now starts with `make reset`, so a Neo4j volume left by another clone (with another generated password) can no longer fail the health check.
+- Dependabot ignores Gremlin Server and gremlinpython (pinned to the Neptune 1.5.0.1 TinkerPop line) and Python minor and major bumps.
 - CodeQL findings from the first scan on main: the 503 log line no longer includes caller text (`py/log-injection`), and one test no longer calls the code under test inside an `assert`.
 
 ## [0.1.0] - 2026-12-06

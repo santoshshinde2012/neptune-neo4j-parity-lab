@@ -2,6 +2,8 @@
 # End-to-end run of the lab, the same steps the README quick start lists, on a fresh stack.
 #   make e2e                       default stack (Neo4j, Gremlin Server, Keycloak)
 #   make e2e PROFILE=neptune-local adds the Floci Neptune emulator and the neptune-local backend
+# It starts with `make reset`, which deletes this lab's Docker volumes: a Neo4j volume keeps the password it was
+# created with, so a volume left by another clone would fail the health check. The data is synthetic.
 # Set E2E_KEEP_UP=1 to leave the stack running at the end.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,6 +32,7 @@ cleanup() {
 trap cleanup EXIT
 
 step "make env";          make env
+step "make reset (fresh volumes)"; make reset >/dev/null
 step "make up $P";        make up $P
 step "make seed $P";      make seed $P
 step "make lint";         make lint
