@@ -9,6 +9,9 @@ updates:
     groups:
       python-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # gremlinpython moves in lockstep with the pinned Gremlin Server (see the docker entries below).
+      - dependency-name: gremlinpython
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -21,10 +24,19 @@ updates:
     directories: [/, /deploy/floci]
     schedule:
       interval: weekly
+    ignore:
+      # Gremlin Server is pinned to 3.8.1 on purpose: it is the TinkerPop line of Neptune engine 1.5.0.1.
+      # Move it by hand, together with gremlinpython and ADR 0003, when Neptune moves.
+      - dependency-name: tinkerpop/gremlin-server
+      # The project targets Python 3.12 (requires-python ==3.12.*); a new interpreter is a deliberate change.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: tinkerpop/gremlin-server
   - package-ecosystem: terraform
     directory: /infra/terraform
     schedule:
