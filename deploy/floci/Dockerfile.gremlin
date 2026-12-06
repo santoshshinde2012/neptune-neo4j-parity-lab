@@ -1,5 +1,5 @@
 # Gremlin Server for the Floci Neptune emulator, with string (ANY) IDs like Neptune.
-FROM tinkerpop/gremlin-server:3.8.1@sha256:d7b23b4b6773a521cb70cf82c68584a6c68e35019c1357ab4c9371c4e843d651
+FROM tinkerpop/gremlin-server:3.8.3@sha256:da9c630bd8c524d8e97c974b3701072ed19a98676d6c70d00b0486d1737e2df1
 COPY tinkergraph-empty.properties /opt/gremlin-server/conf/tinkergraph-empty.properties
 # Pull Alpine security fixes released after the upstream image was built. The bundled Java libraries are upstream's
 # (see docs/security/scan-findings.md); the server runs locally only, behind the Floci proxy on 127.0.0.1.
