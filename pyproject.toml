@@ -1,6 +1,6 @@
 [project]
 name = "neptune-neo4j-parity-lab"
-version = "0.1.0"
+version = "0.1.1"
 description = "A local lab that runs the same access-scoped document-graph questions on Neo4j and a Neptune-shaped Gremlin backend, and reports what ports."
 readme = "README.md"
 license = "MIT"
