@@ -214,8 +214,9 @@ def create_app(
         except (InvalidParams, QueryNotAvailable) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from None
         except BackendError:
-            known = deps(request).service.backends
-            log.warning("backend unavailable", extra={"backend": body.backend if body.backend in known else "unknown"})
+            # Log the registered name, never the caller's text (CodeQL py/log-injection).
+            name = next((b for b in deps(request).service.backends if b == body.backend), "unknown")
+            log.warning("backend unavailable", extra={"backend": name})
             raise HTTPException(status_code=503, detail="graph backend unavailable") from None
 
     return app
