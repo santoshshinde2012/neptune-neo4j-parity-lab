@@ -54,6 +54,7 @@ _ERROR_CODES = {
     405: "method_not_allowed",
     422: "invalid_request",
     429: "rate_limited",
+    500: "internal_error",
     503: "backend_unavailable",
 }
 

@@ -123,3 +123,23 @@ def test_backend_failure_is_503_without_internals(tmp_path: Path) -> None:
         r = c.post("/ask", json={"question_id": "Q02"}, headers={"Authorization": "Bearer alice"})
     assert r.status_code == 503
     assert "secret" not in r.text
+
+
+def test_unexpected_error_is_generic_500(tmp_path: Path) -> None:
+    class Exploding(FakeAdapter):
+        def run(self, question, params):  # type: ignore[no-untyped-def]
+            raise RuntimeError("boom: internal detail")
+
+    adapter = Exploding("neo4j", {"procurement": {"D-001"}}, [])
+    service = make_service({"neo4j": adapter}, AuditLog(tmp_path / "b.jsonl"))
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    app = create_app(lambda: Deps(settings, service, Verifier()))
+    with TestClient(app, raise_server_exceptions=False) as c:
+        r = c.post(
+            "/ask",
+            json={"question_id": "Q02"},
+            headers={"Authorization": "Bearer alice", "X-Request-ID": "req-12345678"},
+        )
+    assert r.status_code == 500
+    assert r.json() == {"error": {"code": "internal_error", "message": "internal error", "request_id": "req-12345678"}}
+    assert "boom" not in r.text

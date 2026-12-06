@@ -1,6 +1,6 @@
 # Proof of concept results
 
-This page records what the lab showed when it was run end to end on a developer Mac on 2026-12-05. Every number below comes from a real run of the commands shown. The raw output of each command is kept in [`docs/captures/`](captures/), and the pictures in [`docs/images/`](images/) were taken from those same runs.
+This page records what the lab showed when it was run end to end on a developer Mac. The final numbers come from `make e2e` and `make e2e PROFILE=neptune-local` on 2026-12-06, each on a fresh stack; the same steps were also followed by hand from a fresh `git clone` using the README. The pictures in [`docs/images/`](images/) are real terminal recordings and browser screenshots of the running lab (see [Snapshots](#snapshots)).
 
 > Local results are Neptune-shaped, not Neptune. The Gremlin backends run Apache TinkerPop Gremlin Server with TinkerGraph (directly, or behind the Floci Neptune emulator), and the Neptune-ready openCypher text runs on Neo4j. The checker encodes documented Neptune limits but cannot prove that a query runs on Neptune. No timing here is a Neptune benchmark.
 
@@ -16,12 +16,15 @@ This page records what the lab showed when it was run end to end on a developer 
 | Cases that matched | 161 | 280 |
 | Cases that differed | 0 | 0 |
 | Refusal cases compared | 42 | 78 |
-| Unit tests (`make unit`) | 125 passed | 125 passed |
-| All tests (`make test`) | 181 passed, 15 skipped | 196 passed |
+| Unit tests (`make unit`, no Docker) | 151 passed, coverage 79.82% (gate 78%) | same |
+| All tests (`make test`) | 207 passed, 15 skipped | 222 passed |
+| Coverage of `make test` (gate 88%) | 89.41% | 89.54% |
+| API smoke (`make api-smoke`) | PASS on `neo4j` | PASS on `neo4j` and `neptune-local` |
+| Graceful shutdown of the API | drained, backends closed | drained, backends closed |
 | Retrieval-pivot checks | 21 | 28 |
 | Raw pivot rows that cited a denied document | 24 | 32 |
 | Denied citations left after the access layer | 0 | 0 |
-| Audit chain (`make audit-verify`) | intact, 3209 entries | intact, 3677 entries |
+| Audit chain (`make audit-verify`) | intact, 3489 entries | intact, 3196 entries |
 
 The 15 skipped tests in the default profile are the `neptune-local` contract and integration tests. They run, and pass, under `PROFILE=neptune-local`.
 
@@ -32,7 +35,10 @@ The 15 skipped tests in the default profile are the `neptune-local` contract and
 3. Run the parity matrix (`make report`). For every question and every one of the 7 demo users, the runner signs in through Keycloak, asks the question on the Neo4j Cypher baseline and on each other backend that has a form for it, and compares the cited answers. Users get their groups only from the Keycloak token. The report fails if a token's groups do not match the seed file.
 4. Run the retrieval-pivot probe (`make pivot`, described below).
 5. Check the audit log hash chain (`make audit-verify`).
-6. Serve the HTTP API (`make serve`) and call `/ask` as an allowed user, as a user with no groups, and with no token. Then read `/metrics`.
+6. Serve the HTTP API (`make serve`), wait for `/readyz`, and run `make api-smoke`: `/ask` as an allowed user, as a user with no groups, and with no token. Then stop the API with SIGTERM and check that it drained and closed its backends.
+7. Separately, run the API as a container (`make api-up`, `make seed`, `make api-smoke API_URL=http://127.0.0.1:28090`) and scan it (`make scan-images`).
+
+`make e2e` runs steps 1 to 6 in order on a fresh stack and stops it at the end; CI runs it for both profiles.
 
 The openCypher checker classifies each question for the target engine `1.5.0.1` with 15 rules (NEP001 to NEP015). "Portable" means no rule fired. "Rewrite" means a rule fired and the lab carries a Neptune-ready form that gave the same answers. "Blocked" means Neptune openCypher has no supported way to express it today.
 
@@ -98,7 +104,7 @@ It runs on the pinned `neo4j:2026.10.2` image because the default database langu
 | `gremlin` | Gremlin Server 3.8.1 | 119/119 | 119/119 | 2.3 ms, 2.5 ms |
 | `neptune-local` | Floci 2.6.0, engine 1.5.0.1 | not enabled | 119/119 | 4.2 ms |
 
-Average query time is `parity_query_seconds_sum / parity_query_seconds_count` from `var/metrics.prom` after each `make report` (108 queries on `neo4j`, 102 on each Gremlin backend, 36 on `neo4j-opencypher`). It is a small graph on a laptop, so treat the numbers as a smoke check only.
+Average query time is from the 2026-12-05 run: `parity_query_seconds_sum / parity_query_seconds_count` from `var/metrics.prom` after each `make report` (108 queries on `neo4j`, 102 on each Gremlin backend, 36 on `neo4j-opencypher`). It is a small graph on a laptop, so treat the numbers as a smoke check only.
 
 ## Access control
 
@@ -132,20 +138,19 @@ Default profile: 21 checks (3 backends times 7 users), 24 raw rows cited a denie
 
 ## Snapshots
 
-The Neo4j Browser pictures are real browser screenshots of the lab's Neo4j instance, taken with headless Chromium (Playwright). The terminal pictures are renderings of the real captured output of each command, also drawn with headless Chromium, because driving a terminal window from a script was not allowed on the test machine. Nothing in them was typed by hand; the text files they were drawn from are in [`docs/captures/`](captures/). Tokens and passwords are never printed.
+The terminal pictures are real terminal recordings made with [VHS](https://github.com/charmbracelet/vhs) 0.12.1 on the test Mac. Each tape in [`docs/tapes/`](tapes/) types the commands into a real shell, runs them against the running stack, and saves an animated GIF plus a PNG of the last frame. Some tapes pipe output through `tail` or `grep` to fit the window; nothing is edited afterwards. Re-record any of them with `vhs docs/tapes/<name>.tape`. The Neo4j Browser pictures are real browser screenshots of the lab's Neo4j instance, taken with headless Chromium through [`scripts/snapshots/neo4j-browser.js`](../scripts/snapshots/neo4j-browser.js), with readable captions set per label (passage ID, document title, entity name). Tokens and passwords never appear in them.
 
 | Picture | What it shows |
 | --- | --- |
-| [`images/terminal-parity-report.png`](images/terminal-parity-report.png) | `make seed` and `make report`, default profile |
-| [`images/terminal-test-run.png`](images/terminal-test-run.png) | `make lint` and the full test run, default profile |
-| [`images/terminal-pivot-probe.png`](images/terminal-pivot-probe.png) | `make pivot`, default profile |
-| [`images/terminal-audit-verify.png`](images/terminal-audit-verify.png) | `make audit-verify` |
-| [`images/neo4j-browser-graph.png`](images/neo4j-browser-graph.png) | Neo4j Browser: the seeded graph (32 nodes, 57 relationships, groups hidden) |
-| [`images/neo4j-browser-pivot-path.png`](images/neo4j-browser-pivot-path.png) | Neo4j Browser: the pivot paths out of passage D-001-P1 |
-| [`images/api-ask-allowed-vs-denied.png`](images/api-ask-allowed-vs-denied.png) | `POST /ask` for Q18 as alice (answered), as gina (refused) and with no token (401) |
-| [`images/prometheus-metrics.png`](images/prometheus-metrics.png) | `/metrics` excerpt after a batch of API calls |
-| [`images/neptune-local-floci-run.png`](images/neptune-local-floci-run.png) | `make up`, `seed`, `test`, `report` and `audit-verify` with `PROFILE=neptune-local` |
-| [`images/neptune-local-pivot-probe.png`](images/neptune-local-pivot-probe.png) | `make pivot` with `PROFILE=neptune-local` (four backends) |
+| [`terminal-test-run.gif`](images/terminal-test-run.gif) ([png](images/terminal-test-run.png)) | `make lint` and `make test` with the coverage gate, default profile |
+| [`terminal-parity-report.gif`](images/terminal-parity-report.gif) ([png](images/terminal-parity-report.png)) | `make seed` and `make report`, default profile |
+| [`terminal-pivot-probe.gif`](images/terminal-pivot-probe.gif) ([png](images/terminal-pivot-probe.png)) | `make pivot`, default profile |
+| [`terminal-audit-verify.gif`](images/terminal-audit-verify.gif) ([png](images/terminal-audit-verify.png)) | `make audit-verify` |
+| [`api-ask-allowed-vs-denied.gif`](images/api-ask-allowed-vs-denied.gif) ([png](images/api-ask-allowed-vs-denied.png)) | `make serve` in the background, then `make api-smoke`: `/readyz`, alice answered, gina refused, no token 401 |
+| [`prometheus-metrics.png`](images/prometheus-metrics.png) | `/metrics` after the smoke test: asks by status, denials by reason, query time, HTTP requests by route and code |
+| [`neptune-local-floci-run.gif`](images/neptune-local-floci-run.gif) ([png](images/neptune-local-floci-run.png)) | `make up`, `seed`, `test`, `report` and `pivot` with `PROFILE=neptune-local`, from a stopped stack |
+| [`neo4j-browser-graph.png`](images/neo4j-browser-graph.png) | Neo4j Browser: the seeded graph, zoomed to fit (32 nodes, 57 relationships, groups hidden) |
+| [`neo4j-browser-pivot-path.png`](images/neo4j-browser-pivot-path.png) | Neo4j Browser: the pivot paths out of passage D-001-P1, all 7 nodes, with captions |
 
 ## Known gaps
 
@@ -154,7 +159,7 @@ The Neo4j Browser pictures are real browser screenshots of the lab's Neo4j insta
 - **Undocumented features.** We found no AWS text that lists or rejects EXISTS, COUNT and COLLECT subqueries, or UNION inside a `CALL { ... }` subquery. The lab avoids both in its Neptune forms.
 - **Timing.** Small synthetic graph, single laptop, warm caches. Not a benchmark.
 - **Vector search (Q13)** has no local Neptune form.
-- **Terminal snapshots** are renderings of captured output, not window captures (see Snapshots).
+- **Scanner findings in third-party images** are reported, not fixed; see [security/scan-findings.md](security/scan-findings.md).
 
 ## Phase 2 plan
 
