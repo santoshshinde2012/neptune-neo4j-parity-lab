@@ -153,7 +153,7 @@ The proof of concept was run end to end on a Mac on 2026-12-06 with `make e2e`, 
 | By backend | `gremlin` 119/119, `neo4j-opencypher` 42/42 | `gremlin` 119/119, `neptune-local` 119/119, `neo4j-opencypher` 42/42 |
 | Refusal cases compared | 42 | 78 |
 | Tests | 151 unit; 207 passed, 15 skipped in total | 151 unit; 222 passed in total |
-| Coverage (`make test`, gate 88%) | 89.41% | 89.54% |
+| Coverage (`make test`, gate 88%) | 89.41% | 89.55% |
 | Retrieval pivot: raw rows citing a denied document | 24 | 32 |
 | Retrieval pivot: denied citations after the access layer | 0 | 0 |
 | Audit chain | intact | intact |

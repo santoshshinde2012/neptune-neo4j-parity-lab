@@ -580,24 +580,24 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "boto3", specifier = ">=1.40" },
-    { name = "fastapi", specifier = ">=0.115" },
+    { name = "boto3", specifier = "==1.44.19" },
+    { name = "fastapi", specifier = "==0.165.1" },
     { name = "gremlinpython", specifier = "==3.8.1" },
-    { name = "httpx", specifier = ">=0.28" },
-    { name = "neo4j", specifier = ">=5.28,<7" },
-    { name = "prometheus-client", specifier = ">=0.21" },
-    { name = "pydantic", specifier = ">=2.9" },
-    { name = "pydantic-settings", specifier = ">=2.6" },
-    { name = "pyjwt", extras = ["crypto"], specifier = ">=2.10" },
-    { name = "uvicorn", specifier = ">=0.32" },
+    { name = "httpx", specifier = "==0.29.0" },
+    { name = "neo4j", specifier = "==6.4.1" },
+    { name = "prometheus-client", specifier = "==0.26.0" },
+    { name = "pydantic", specifier = "==2.14.4" },
+    { name = "pydantic-settings", specifier = "==2.16.4" },
+    { name = "pyjwt", extras = ["crypto"], specifier = "==2.15.1" },
+    { name = "uvicorn", specifier = "==0.55.0" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mypy", specifier = ">=1.13" },
-    { name = "pytest", specifier = ">=8.3" },
-    { name = "pytest-cov", specifier = ">=6.0" },
-    { name = "ruff", specifier = ">=0.8" },
+    { name = "mypy", specifier = "==2.4.1" },
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "ruff", specifier = "==0.17.6" },
 ]
 
 [[package]]

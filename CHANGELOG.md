@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- Every runtime and dev dependency in `pyproject.toml` is now pinned to the exact version resolved in `uv.lock` (13 changed from a lower bound; gremlinpython was already pinned). Dependabot's uv updates still propose new versions.
+
+### Fixed
+
+- The README results table now shows 89.55 percent coverage for `PROFILE=neptune-local`, matching `docs/results.md` and the `coverage.xml` uploaded by the CI end-to-end job.
+
 ## [0.1.1] - 2026-12-06
 
 ### Added
