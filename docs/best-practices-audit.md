@@ -1,6 +1,6 @@
 # Best-practices audit (v0.1.0)
 
-On 2026-12-06 the repository was checked against a list of common practices for a public, copyable service repo. This page lists each item, what was missing before, and what was done. "Deferred" items have a reason and, where it applies, a pointer to the decision.
+On 2026-12-06 the repository was checked against a list of common practices for a public, copyable service repo. This page lists each item, what was missing before, and what was done. Later update: the GitHub Actions workflows (CI, Security, CodeQL, Scorecard) were removed and GitHub Actions is turned off for this repository, so the checks below that ran in CI now run locally with the `make` targets and pre-commit. "Deferred" items have a reason and, where it applies, a pointer to the decision.
 
 ## Supply chain
 

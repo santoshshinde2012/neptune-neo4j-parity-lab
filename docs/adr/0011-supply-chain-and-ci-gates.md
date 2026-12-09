@@ -1,6 +1,6 @@
 # 0011. Supply-chain checks and CI gates
 
-Date: 2026-12-06. Status: Accepted.
+Date: 2026-12-06. Status: Accepted. Update: the GitHub Actions workflows this ADR describes (CI, Security, CodeQL, Scorecard) were later removed, and GitHub Actions is turned off for this repository. The same checks run locally with the `make` targets (`make lint`, `make unit`, `make e2e`, `make secrets-scan`, `make audit-deps`, `make scan-images`, `make sbom`) and the pre-commit hooks.
 
 ## Context
 

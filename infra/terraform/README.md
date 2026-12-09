@@ -1,6 +1,6 @@
 # Phase 2 infrastructure stub
 
-This folder holds a disabled Terraform stub for a later, short check against a real Amazon Neptune Database cluster. It is not used by phase 1, and CI only checks that it is formatted.
+This folder holds a disabled Terraform stub for a later, short check against a real Amazon Neptune Database cluster. It is not used by phase 1, and `terraform fmt -check -recursive infra/terraform` checks locally that it is formatted.
 
 With the defaults (`enabled = false`) a plan creates nothing.
 

@@ -65,7 +65,7 @@ A value in `.env` or the environment failed validation (for example a `neo4j_uri
 
 `make audit-verify` reports the first entry whose hash does not match. The log is append-only on purpose. For a local lab, move `var/audit/audit.jsonl` aside and start a new chain; never edit entries by hand.
 
-### Pre-commit or CI fails on gitleaks
+### Pre-commit or `make secrets-scan` fails on gitleaks
 
 Do not commit `.env` or any token. If the finding is a test fixture, use an obviously fake value and, if needed, a `gitleaks:allow` comment on that line with a reason in the PR.
 

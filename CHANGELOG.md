@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- Removed the GitHub Actions workflows (CI, Security, CodeQL, Scorecard) and the Dependabot `github-actions` entry, and dropped the CI and OpenSSF Scorecard badges. The checks now run locally: `make lint`, `make unit`, `make e2e` (once per profile), `make secrets-scan`, `make audit-deps`, `make scan-images`, `make sbom` and `make pre-commit`.
 - Every runtime and dev dependency in `pyproject.toml` is now pinned to the exact version resolved in `uv.lock` (13 changed from a lower bound; gremlinpython was already pinned). Dependabot's uv updates still propose new versions.
 
 ### Fixed

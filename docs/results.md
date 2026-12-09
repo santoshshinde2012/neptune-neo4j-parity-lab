@@ -38,7 +38,7 @@ The 15 skipped tests in the default profile are the `neptune-local` contract and
 6. Serve the HTTP API (`make serve`), wait for `/readyz`, and run `make api-smoke`: `/ask` as an allowed user, as a user with no groups, and with no token. Then stop the API with SIGTERM and check that it drained and closed its backends.
 7. Separately, run the API as a container (`make api-up`, `make seed`, `make api-smoke API_URL=http://127.0.0.1:28090`) and scan it (`make scan-images`).
 
-`make e2e` runs steps 1 to 6 in order on a fresh stack and stops it at the end; CI runs it for both profiles.
+`make e2e` runs steps 1 to 6 in order on a fresh stack and stops it at the end. Run it once per profile: `make e2e` and `make e2e PROFILE=neptune-local`.
 
 The openCypher checker classifies each question for the target engine `1.5.0.1` with 15 rules (NEP001 to NEP015). "Portable" means no rule fired. "Rewrite" means a rule fired and the lab carries a Neptune-ready form that gave the same answers. "Blocked" means Neptune openCypher has no supported way to express it today.
 
