@@ -1,6 +1,6 @@
 # Scan findings
 
-Results of the local scans run on 2026-12-06 with the same settings CI uses, and rechecked the same evening after looking for newer patched digests on each version line. Trivy 0.76.2 with `--ignore-unfixed --severity HIGH,CRITICAL` (only findings that have a fixed version upstream), pip-audit 2.10.1 and gitleaks 8.30.1. CI writes fresh results on every run (job summaries, SBOM artifacts, the Security tab), so treat this page as a snapshot.
+Results of the local scans run on 2026-12-06 with the same settings CI uses, and rechecked the same evening after looking for newer patched digests on each version line. Trivy 0.76.2 with `--ignore-unfixed --severity HIGH,CRITICAL` (only findings that have a fixed version upstream), pip-audit 2.10.1 and gitleaks 8.30.1. Rerun the local scans (`make secrets-scan`, `make audit-deps`, `make scan-images`, `make sbom`) for fresh results, so treat this page as a snapshot.
 
 ## Summary
 
@@ -38,7 +38,7 @@ The latest published index digest was compared with the pin in `docker-compose.y
 - **Neo4j 2026.10.2** (Debian OpenSSL and zstd; Jackson core and databind). 2026.10.2 is the current 2026.10.x release, and the pinned digest is the latest published for `2026.10.2-community-trixie`. Dependabot will raise the next Neo4j release.
 - **Keycloak 26.8.2** (Red Hat OpenSSL packages; Guava). The official `26.8.2-3` rebuild uses the same digest already pinned. Development realm only, on 127.0.0.1.
 
-These images are third-party, used only for the local lab, and never shipped. The CI job `Image scan (<name>)` in the Security workflow writes their current findings to the job summary on every run, so a change upstream shows up without anyone running a scan by hand.
+These images are third-party, used only for the local lab, and never shipped. `make scan-images` checks them locally, so rerun it when an upstream image changes.
 
 ## Code scanning (CodeQL and Scorecard, first run on main)
 

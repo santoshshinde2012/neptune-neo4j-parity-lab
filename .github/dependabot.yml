@@ -12,13 +12,6 @@ updates:
     ignore:
       # gremlinpython moves in lockstep with the pinned Gremlin Server (see the docker entries below).
       - dependency-name: gremlinpython
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      actions:
-        patterns: ["*"]
   # Dockerfiles: the API image and the Gremlin image Floci starts per cluster.
   - package-ecosystem: docker
     directories: [/, /deploy/floci]
