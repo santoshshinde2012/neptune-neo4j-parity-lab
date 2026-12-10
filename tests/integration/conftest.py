@@ -1,6 +1,7 @@
 """Integration fixtures. These tests need `make up` and `make seed`.
 
-They skip when the stack is not reachable, unless PARITY_REQUIRE_STACK=1 (set in CI), where they fail instead.
+They skip when the stack is not reachable, unless PARITY_REQUIRE_STACK=1 (set for a full local run),
+where they fail instead.
 """
 
 from __future__ import annotations
