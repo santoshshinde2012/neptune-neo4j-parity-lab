@@ -17,7 +17,7 @@ FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6
 LABEL org.opencontainers.image.title="neptune-neo4j-parity-lab-api" \
       org.opencontainers.image.source="https://github.com/santoshshinde2012/neptune-neo4j-parity-lab" \
       org.opencontainers.image.licenses="MIT"
-# Pull Debian security fixes released after the base image was built (the image scan in CI gates on them).
+# Pull Debian security fixes released after the base image was built (the local image scan, `make scan-images`, gates on them).
 RUN apt-get update \
     && apt-get -y upgrade --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*

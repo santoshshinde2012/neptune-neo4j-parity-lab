@@ -1,14 +1,14 @@
 # Scan findings
 
-Results of the local scans run on 2026-12-06 with the same settings CI uses, and rechecked the same evening after looking for newer patched digests on each version line. Trivy 0.76.2 with `--ignore-unfixed --severity HIGH,CRITICAL` (only findings that have a fixed version upstream), pip-audit 2.10.1 and gitleaks 8.30.1. Rerun the local scans (`make secrets-scan`, `make audit-deps`, `make scan-images`, `make sbom`) for fresh results, so treat this page as a snapshot.
+Results of the local scans run on 2026-12-06 with the settings `make scan-images` uses, and rechecked the same evening after looking for newer patched digests on each version line. Trivy 0.76.2 with `--ignore-unfixed --severity HIGH,CRITICAL` (only findings that have a fixed version upstream), pip-audit 2.10.1 and gitleaks 8.30.1. Rerun the local scans (`make secrets-scan`, `make audit-deps`, `make scan-images`, `make sbom`) for fresh results, so treat this page as a snapshot.
 
 ## Summary
 
 | Target | Result | How it is handled |
 | --- | --- | --- |
-| Python dependencies (`uv.lock`, pip-audit) | No known vulnerabilities | Gate in CI |
-| Secrets (gitleaks, full git history, staged and unstaged changes) | No leaks | Gate in CI and in pre-commit |
-| API image `parity-lab/api:local` | 0 HIGH, 0 CRITICAL | Gate in CI (fails on any fixable HIGH or CRITICAL) |
+| Python dependencies (`uv.lock`, pip-audit) | No known vulnerabilities | Local gate (`make audit-deps`) |
+| Secrets (gitleaks, full git history, staged and unstaged changes) | No leaks | Local gate (`make secrets-scan`) and pre-commit |
+| API image `parity-lab/api:local` | 0 HIGH, 0 CRITICAL | Local gate (`make scan-images` fails on any fixable HIGH or CRITICAL) |
 | Floci Gremlin image `parity-lab/neptune-gremlin:3.8.1` (built here) | OS: 0. Java libraries: 41 HIGH, 1 CRITICAL | Accepted, see below |
 | `neo4j:2026.10.2-community-trixie` (pinned) | OS: 7 HIGH. Java libraries: 4 HIGH | Report only |
 | `tinkerpop/gremlin-server:3.8.1` (pinned) | OS: 61 HIGH, 3 CRITICAL. Java libraries: 41 HIGH, 1 CRITICAL | Report only |

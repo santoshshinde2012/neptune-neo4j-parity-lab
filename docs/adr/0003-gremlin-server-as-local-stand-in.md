@@ -4,7 +4,7 @@ Date: 2026-12-05. Status: Accepted.
 
 ## Context
 
-Neptune has no local or container edition. Phase 1 must run on a laptop and in CI at no cost.
+Neptune has no local or container edition. Phase 1 must run on a laptop at no cost.
 
 ## Decision
 
